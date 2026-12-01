@@ -123,6 +123,10 @@ select,input[type=search],input[type=text]{ width:100%; background:rgba(0,0,0,.5
         <button class="key red" id="learn">INSTALLER: LEARN THIS HOUSE</button>
         <button class="key blu" id="rescan">RESCAN MUSIC</button>
       </div>
+      <div class="card"><div class="title">Home Assistant</div><div class="sub" id="haState" style="white-space:normal">Not set up: lights, locks and climate join the scenes once it is.</div>
+        <input type="text" id="haUrl" placeholder="http://homeassistant.local:8123" autocomplete="off" style="margin-top:8px">
+        <input type="password" id="haToken" placeholder="Long-lived access token" autocomplete="off" style="margin-top:6px;width:100%;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font-size:14px">
+        <button class="key org" id="haSave" style="margin-top:8px;width:100%">CONNECT</button></div>
       <div class="card"><div class="title">Music folders</div><div class="sub" style="white-space:normal">One per line: the local drive and the NAS mount.</div>
         <textarea id="folders" rows="3" style="width:100%;margin-top:8px;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px;font:13px ui-monospace,monospace"></textarea>
         <button class="key org" id="saveFolders" style="margin-top:8px;width:100%">SAVE &amp; SCAN</button></div>
@@ -233,7 +237,7 @@ async function playLib(body, label) {
 async function scene(b) {
   if (b.dataset.c && !confirm(`${b.textContent} turns off the music in every room. Go ahead?`)) return;
   b.disabled = true;
-  try { const r = await api('/api/scene/' + b.dataset.s, { room: $('#sceneRoom').value }); $$('#scenes .key').forEach(k => k.classList.toggle('on', k === b)); toast(`${r.scene}: ${r.done.join(', ')}`, 4500); }
+  try { const r = await api('/api/scene/' + b.dataset.s, { room: $('#sceneRoom').value }); $$('#scenes .key').forEach(k => k.classList.toggle('on', k === b)); toast(`${r.scene}: ${r.done.join(', ')}${r.warnings?.length ? ' · ' + r.warnings.join(' ') : ''}`, r.warnings?.length ? 8000 : 4500); }
   catch (e) { toast(e.message, 4000); } finally { b.disabled = false; }
 }
 
@@ -245,8 +249,21 @@ async function loadCare(repair) {
       + (r.issues.length ? r.issues.map(i => `<div class="card issue">${esc(i.text)}${i.repairable ? ' <span class="pill">REPAIRABLE</span>' : ''}</div>`).join('') : '<div class="card issue okk">All good. Every room is where it should be.</div>');
   } catch (e) { $('#issues').innerHTML = `<div class="card issue">${esc(e.message)}</div>`; }
   const cfg = await api('/api/config').catch(() => null); if (cfg && document.activeElement !== $('#folders')) $('#folders').value = (cfg.musicFolders || []).join('\n');
+  showHa(await api('/api/ha').catch(e => ({ configured: true, connected: false, error: e.message })));
   await loadStatus(); $('#log').innerHTML = (status?.recent || []).map(x => `${x.t.slice(11, 16)} ${esc(x.s)}`).join('<br>') || 'Nothing yet.';
 }
+function showHa(h) {
+  if (h.url && document.activeElement !== $('#haUrl')) $('#haUrl').value = h.url;
+  $('#haState').textContent = !h.configured ? 'Not set up: lights, locks and climate join the scenes once it is.'
+    : !h.connected ? `Not reachable: ${h.error || 'check the address and the token'}`
+    : `Connected · ${h.lights} lights (${h.lightsOn} on) · ${h.locks} locks${h.unlocked.length ? ` (${h.unlocked.length} unlocked)` : ''} · ${h.climate} thermostat${h.climate === 1 ? '' : 's'}${h.unavailable.length ? ` · not answering: ${h.unavailable.join(', ')}` : ''}`;
+  $('#haSave').textContent = h.connected ? 'RECONNECT' : 'CONNECT';
+}
+$('#haSave').onclick = async () => {
+  toast('Connecting to Home Assistant…');
+  try { const h = await api('/api/config/ha', { url: $('#haUrl').value.trim(), token: $('#haToken').value.trim() }); $('#haToken').value = ''; showHa(h); toast('Home Assistant connected'); }
+  catch (e) { toast(e.message, 6000); }
+};
 $('#repair').onclick = () => loadCare(true);
 $('#check').onclick = () => loadCare();
 $('#learn').onclick = async () => { if (!confirm('Save the house exactly as it is now as the way it should stay?')) return; try { const r = await api('/api/setup/learn', {}); toast(`Learned ${r.rooms.length} rooms and ${r.zones.length} zones`); loadCare(); } catch (e) { toast(e.message); } };
