@@ -1,0 +1,16 @@
+{
+  "name": "epic-home-server",
+  "version": "1.0.0",
+  "description": "EPIC HOME Server: local-first Sonos control and a local drive + NAS music library for the EPIC HOME panel. Design by Ovi Demetrian.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node src/index.js",
+    "mock": "node test/mock-sonos.js"
+  },
+  "author": "Ovi Demetrian",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": { "music-metadata": "^10.9.1" }
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=EPIC HOME Server (Sonos control + local/NAS music)
+Wants=network-online.target remote-fs.target
+After=network-online.target remote-fs.target
+
+[Service]
+Type=simple
+User=epichome
+WorkingDirectory=/opt/epic-home-server
+Environment=EPIC_CONFIG=/etc/epic-home/config.json
+Environment=EPIC_DATA=/var/lib/epic-home
+ExecStart=/usr/bin/node /opt/epic-home-server/src/index.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

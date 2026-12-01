@@ -1,0 +1,13 @@
+{
+  "port": 8080,
+  "musicFolders": ["/srv/music", "/mnt/nas/music"],
+  "rescanMinutes": 30,
+  "sonosHosts": [],
+  "networkInterface": "",
+  "publicHost": "",
+  "token": "",
+  "autoRepair": true,
+  "doctorMinutes": 5,
+  "house": { "rooms": [], "zones": [] },
+  "scenes": {}
+}
