@@ -14,6 +14,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG = process.env.EPIC_CONFIG || path.join(ROOT, 'config.json');
 const DATA = process.env.EPIC_DATA || path.join(ROOT, 'data');
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+// The EPIC HOME panel itself (the same one as the GitHub demo), served live from the box at /panel/
+const PANEL = process.env.EPIC_PANEL || [path.join(ROOT, 'panel'), path.join(ROOT, '..')].find(d => fs.existsSync(path.join(d, 'index.html')) && fs.existsSync(path.join(d, 'theme.js'))) || null;
 
 let config = {};
 try { config = JSON.parse(fs.readFileSync(CONFIG, 'utf8')); }
@@ -55,12 +57,31 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, out ?? { ok: true });
     } catch (e) { return json(res, 400, { error: e.message }); }
   }
+  if (url.pathname === '/panel') { res.writeHead(302, { Location: '/panel/' }).end(); return; }
+  if (url.pathname.startsWith('/panel/')) return servePanel(url.pathname.slice(7), res, /[?&]tour\b/.test(url.search));
   return serveStatic(url.pathname, res);
 });
 
+// The panel goes out unchanged except for two lines: a LIVE flag up top, and the live bridge at the end.
+function servePanel(rel, res, tour) {
+  if (!PANEL) return res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Panel files not installed on this box');
+  const file = path.normalize(path.join(PANEL, rel || 'index.html'));
+  if (!(file === PANEL || file.startsWith(PANEL + path.sep)) || /[\\/](server|node_modules|\.git)([\\/]|$)/.test(file.slice(PANEL.length))) return res.writeHead(403).end();
+  fs.readFile(file, (err, buf) => {
+    if (err) return res.writeHead(404).end('Not found');
+    if (path.basename(file) === 'index.html' && !tour) { // the manual's tour panel stays a demo, even on the box
+      const html = buf.toString('utf8')
+        .replace('<head>', `<head><script>window.EPIC_LIVE=1;try{localStorage.setItem('epicHomeSetup','done')}catch(e){}</script>`)
+        .replace(/<\/body>(?![\s\S]*<\/body>)/, '<script src="/live.js"></script></body>');
+      return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(html);
+    }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(buf);
+  });
+}
+
 function json(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(obj)); }
 function readJson(req) { return new Promise(r => { let d = ''; req.on('data', c => { d += c; if (d.length > 1e6) req.destroy(); }); req.on('end', () => { try { r(d ? JSON.parse(d) : {}); } catch { r({}); } }); }); }
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serveStatic(p, res) {
   const pub = path.join(ROOT, 'public');
   const file = path.normalize(path.join(pub, p === '/' ? 'index.html' : p));
@@ -77,7 +98,7 @@ on('GET', '/api/status', async () => { await ensure().catch(() => {}); return { 
 on('POST', '/api/refresh', () => house.refresh());
 
 on('GET', '/api/rooms', async () => {
-  await ensure();
+  await house.refresh();   // always the real layout: groups change from scenes, the Sonos app, Claude or a keypad
   return Promise.all(house.groups.map(async g => {
     const c = house.players.get(g.coordinator);
     const [state, now, vols] = await Promise.all([c.state().catch(() => 'UNKNOWN'), c.nowPlaying().catch(() => ({})),

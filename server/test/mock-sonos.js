@@ -51,7 +51,7 @@ export function start() {
           else me.uri = u; break; }
         case 'RemoveAllTracksFromQueue': me.queue = []; break;
         case 'AddURIToQueue': me.queue.push({ uri: val(body, 'EnqueuedURI'), meta: val(body, 'EnqueuedURIMetaData') }); break;
-        case 'GetPositionInfo': { const t = me.queue[0]; inner = `<TrackURI>${esc(t?.uri || '')}</TrackURI><TrackMetaData>${esc(t?.meta || '')}</TrackMetaData><RelTime>0:00:05</RelTime><TrackDuration>0:00:03</TrackDuration>`; break; }
+        case 'GetPositionInfo': { const t = me.uri.startsWith('x-sonos-htastream') ? { uri: me.uri, meta: '' } : me.queue[0]; inner = `<TrackURI>${esc(t?.uri || '')}</TrackURI><TrackMetaData>${esc(t?.meta || '')}</TrackMetaData><RelTime>0:00:05</RelTime><TrackDuration>0:00:03</TrackDuration>`; break; }
         default: return res.writeHead(500).end(`<errorCode>401</errorCode><!-- ${action} -->`);
       }
       res.writeHead(200, { 'Content-Type': 'text/xml' }).end(reply(action, urn, inner));
