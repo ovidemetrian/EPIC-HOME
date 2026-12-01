@@ -1,6 +1,7 @@
 // EPIC HOME Server — local-first home audio brain for the EPIC HOME panel.
 // Sonos control on the LAN + a music library from the local drive and the NAS. No cloud needed.
 import http from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
@@ -16,6 +17,8 @@ const CONFIG = process.env.EPIC_CONFIG || path.join(ROOT, 'config.json');
 const DATA = process.env.EPIC_DATA || path.join(ROOT, 'data');
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 // The EPIC HOME panel itself (the same one as the GitHub demo), served live from the box at /panel/
+// The Möbius Bar Mini Player, served from the box at /mini/ so it can send songs from the phone to the rooms
+const MINI = process.env.EPIC_MINI || [path.join(ROOT, 'mini'), path.join(ROOT, '..', '..', 'PLAY-IT-COOL')].find(d => fs.existsSync(path.join(d, 'index.html'))) || null;
 const PANEL = process.env.EPIC_PANEL || [path.join(ROOT, 'panel'), path.join(ROOT, '..')].find(d => fs.existsSync(path.join(d, 'index.html')) && fs.existsSync(path.join(d, 'theme.js'))) || null;
 
 let config = {};
@@ -57,6 +60,7 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname.startsWith('/api/')) {
     if (config.token && req.headers.authorization !== `Bearer ${config.token}` && url.searchParams.get('token') !== config.token) return json(res, 401, { error: 'Wrong or missing token' });
+    if (url.pathname === '/api/upload' && req.method === 'POST') return upload(req, res, url).catch(e => json(res, 400, { error: e.message }));
     const r = routes.find(r => r.method === req.method && r.re.test(url.pathname));
     if (!r) return json(res, 404, { error: 'No such endpoint' });
     try {
@@ -67,6 +71,8 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === '/panel') { res.writeHead(302, { Location: '/panel/' }).end(); return; }
   if (url.pathname.startsWith('/panel/')) return servePanel(url.pathname.slice(7), res, /[?&]tour\b/.test(url.search));
+  if (url.pathname === '/mini') { res.writeHead(302, { Location: '/mini/' }).end(); return; }
+  if (url.pathname.startsWith('/mini/')) return serveApp(MINI, url.pathname.slice(6), res, '<script src="/mini-live.js"></script>');
   return serveStatic(url.pathname, res);
 });
 
@@ -85,6 +91,46 @@ function servePanel(rel, res, tour) {
     }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(buf);
   });
+}
+
+// Any app folder served from the box: only its own files, with one line added before </body> on its page.
+function serveApp(dir, rel, res, inject) {
+  if (!dir) return res.writeHead(404, { 'Content-Type': 'text/plain' }).end('This app is not installed on the box');
+  const file = path.normalize(path.join(dir, rel || 'index.html'));
+  if (!(file === dir || file.startsWith(dir + path.sep)) || /[\\/](node_modules|\.git)([\\/]|$)/.test(file.slice(dir.length))) return res.writeHead(403).end();
+  fs.readFile(file, (err, buf) => {
+    if (err) return res.writeHead(404).end('Not found');
+    if (path.basename(file) === 'index.html') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+      .end(buf.toString('utf8').replace(/<\/body>(?![\s\S]*<\/body>)/, inject + '</body>'));
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(buf);
+  });
+}
+
+// A song sent from a phone: saved in "From phones" inside the music library, once. The same song sent twice is kept once.
+const UPLOAD_MAX = 600 * 1024 * 1024;
+function uploadDir() { return config.uploadFolder || path.join(config.musicFolders?.[0] || path.join(DATA, 'music'), 'From phones'); }
+async function upload(req, res, url) {
+  const name = path.basename(String(url.searchParams.get('name') || 'song.mp3')).replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').slice(0, 140) || 'song.mp3';
+  if (!Library.isAudio(name)) throw new Error('That file is not a song the speakers can play.');
+  const dir = uploadDir(); await fsp.mkdir(dir, { recursive: true });
+  if (!library.folders.some(f => dir === f || dir.startsWith(f + path.sep))) library.folders.push(dir);
+  const tmp = path.join(dir, `.incoming-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const hash = crypto.createHash('sha1'); let size = 0;
+  await new Promise((ok, fail) => {
+    const out = fs.createWriteStream(tmp);
+    req.on('data', c => { size += c.length; if (size > UPLOAD_MAX) { req.destroy(); out.destroy(); fail(new Error('That file is too big for a song.')); return; } hash.update(c); });
+    req.on('error', fail); out.on('error', fail); out.on('finish', ok);
+    req.pipe(out);
+  }).catch(async e => { await fsp.rm(tmp, { force: true }); throw e; });
+  const sha = hash.digest('hex');
+  const known = library.bySha(sha);
+  if (known) { await fsp.rm(tmp, { force: true }); return json(res, 200, { ...pub(known), known: true }); }
+  let final = path.join(dir, name), n = 1;
+  while (fs.existsSync(final)) final = path.join(dir, `${path.basename(name, path.extname(name))} (${++n})${path.extname(name)}`);
+  await fsp.rename(tmp, final);
+  const t = await library.addFile(final, dir, { sha });
+  note(`Song from a phone: ${t.title}${t.artist ? ` · ${t.artist}` : ''}`);
+  return json(res, 200, { ...pub(t), known: false });
 }
 
 function json(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(obj)); }
@@ -121,6 +167,7 @@ on('POST', '/api/rooms/:room/play',  async ({ params }) => { await ensure(); awa
 on('POST', '/api/rooms/:room/pause', async ({ params }) => { await ensure(); await lead(params.room).pause(); note(`pause in ${params.room}`); });
 on('POST', '/api/rooms/:room/next',  async ({ params }) => { await ensure(); await lead(params.room).next(); });
 on('POST', '/api/rooms/:room/prev',  async ({ params }) => { await ensure(); await lead(params.room).prev(); });
+on('POST', '/api/rooms/:room/seek',  async ({ params, body }) => { await ensure(); await lead(params.room).seek(body.seconds); });
 on('POST', '/api/rooms/:room/volume', async ({ params, body }) => { await ensure(); await room(params.room).setVolume(body.volume); });
 on('POST', '/api/rooms/:room/group-volume', async ({ params, body }) => { await ensure(); await lead(params.room).setGroupVolume(body.volume); });
 on('POST', '/api/rooms/:room/mute', async ({ params, body }) => { await ensure(); await room(params.room).setMute(body.mute !== false); });
