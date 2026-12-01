@@ -37,7 +37,8 @@ export function start() {
           if (me.uri.startsWith('x-rincon-queue') && me.queue[0]) { try { const f = await fetch(me.queue[0].uri, { headers: { Range: 'bytes=0-1023' } }); me.fetched.push(f.status); } catch { me.fetched.push('fail'); } }
           break;
         case 'Pause': case 'Stop': me.state = 'PAUSED_PLAYBACK'; break;
-        case 'Next': case 'Previous': case 'Seek': break;
+        case 'Next': case 'Previous': break;
+        case 'Seek': me.lastSeek = val(body, 'Target'); break;
         case 'GetTransportInfo': inner = `<CurrentTransportState>${S[me.coord].state}</CurrentTransportState>`; break;
         case 'GetVolume': inner = `<CurrentVolume>${me.vol}</CurrentVolume>`; break;
         case 'SetVolume': me.vol = +val(body, 'DesiredVolume'); break;

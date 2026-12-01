@@ -16,6 +16,12 @@ mkdir -p /opt/epic-home-server/panel
 for f in index.html demo.html theme.css theme.js logo.svg manifest.json sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
   [ -f "$SRC/../$f" ] && cp "$SRC/../$f" /opt/epic-home-server/panel/
 done
+# the Möbius Bar Mini Player (served live at /mini/, with PLAY ON)
+command -v git >/dev/null || apt-get install -y git
+if [ -d /opt/epic-home-server/mini/.git ]; then git -C /opt/epic-home-server/mini pull -q || true
+else git clone -q --depth 1 https://github.com/ovidemetrian/PLAY-IT-COOL.git /opt/epic-home-server/mini || echo "Mini Player not downloaded (no internet?). Run the installer again later."; fi
+# songs sent from phones land here
+mkdir -p "/srv/music/From phones" && chown epichome: "/srv/music/From phones"
 [ -f "$SRC/package-lock.json" ] && cp "$SRC/package-lock.json" /opt/epic-home-server/
 (cd /opt/epic-home-server && npm install --omit=dev --silent)
 [ -f /etc/epic-home/config.json ] || cp /opt/epic-home-server/config.example.json /etc/epic-home/config.json
