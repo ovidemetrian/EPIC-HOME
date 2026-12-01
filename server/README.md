@@ -13,7 +13,7 @@ The box behind the EPIC HOME panel. It's a small local server for an Intel NUC, 
 | **Scenes** | Morning, Dinner, Cinema, Party, Relax, Goodnight. These are the same scenes as the EPIC HOME panel, and you can add your own in the config. |
 | **Fix-it** | Every 5 minutes it checks the house, and if rooms that belong together have split, it regroups them by itself. It also reports offline speakers and an unmounted NAS in plain words. |
 | **Installer mode** | One press learns the house as installed (every room and which rooms play together) and saves that as how it should stay. |
-| **Panels** | The live EPIC HOME panel at `/panel/`, and the technician's page at `/`. Both install on the home screen as apps. |
+| **Panels** | The live EPIC HOME panel at `/panel/`, the Möbius Bar Mini Player at `/mini/`, and the technician's page at `/`. All install on the home screen as apps. |
 
 ## The live panel
 
@@ -26,6 +26,15 @@ Open `http://<box>:8080/panel/` on any phone or tablet in the house. It's the sa
 It also listens the other way. Changes made in the Sonos app, by Claude or from a keypad show up on the panel within a few seconds. A green **LIVE** chip at the top says it's connected to the box.
 
 The box's own page (`http://<box>:8080/`) is the technician's view: rooms, the music library, scenes, FIX-IT and Installer mode.
+
+## Music from the phone: the Möbius Bar Mini Player
+
+The box also serves the [Möbius Bar Mini Player](https://github.com/ovidemetrian/PLAY-IT-COOL) at `http://<box>:8080/mini/`. Install that copy on the phone at home and it gets a **PLAY ON** chip at the top:
+
+- **THIS PHONE:** works exactly like the Mini Player everywhere else.
+- **A room:** the song playing on the phone goes to that room's speakers. The phone goes silent and keeps the waves, the lights and the timeline running in step, so it becomes the remote and the show screen. Play, pause, next, previous and dragging the cover along the timeline all follow to the room.
+
+Each song is copied to the box once, into `From phones` inside the music library, so it's there afterwards for any room or scene. The same song sent again is recognised by its content and isn't copied twice. The Mini Player on GitHub Pages stays as it is: a secure web page can't talk to the box on the home network, so PLAY ON only appears in the box's copy.
 
 ## Lights, locks and climate (Home Assistant)
 
@@ -58,7 +67,8 @@ sudo bash install/install.sh
 
 - Config: `/etc/epic-home/config.json`
 - Logs: `journalctl -u epic-home-server -f`
-- Music on the box's own drive: `/srv/music`
+- Music on the box's own drive: `/srv/music` (songs sent from phones go to `/srv/music/From phones`)
+- The installer also downloads the Mini Player for `/mini/`
 
 ### The NAS
 
@@ -98,6 +108,7 @@ The service waits for network mounts. If the NAS is off, its music stays in the 
 GET  /api/status                      rooms, library, scenes, recent activity
 GET  /api/rooms                       every group: state, now playing, volumes
 POST /api/rooms/:room/play|pause|next|prev
+POST /api/rooms/:room/seek            {"seconds": 92}
 POST /api/rooms/:room/volume          {"volume": 30}
 POST /api/rooms/:room/group-volume    {"volume": 30}
 POST /api/rooms/:room/tv | night | speech | sleep {"minutes": 30}
@@ -105,6 +116,7 @@ POST /api/rooms/:room/join            {"to": "Living Room"}
 POST /api/rooms/:room/leave
 POST /api/rooms/:room/library         {"album": id} | {"tracks": [ids]} | {"search": "..."} | {"shuffle": true, "genre": "jazz"}
 GET  /api/library/albums | /artists | /album/:id | /search?q=
+POST /api/upload?name=song.mp3        the song file as the body; saved once in "From phones", returns its track
 POST /api/library/scan
 POST /api/scene/:id                   {"room": "Living Room"}
 GET  /api/doctor        POST /api/doctor/repair
