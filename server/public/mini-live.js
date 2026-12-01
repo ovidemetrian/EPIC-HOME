@@ -122,5 +122,94 @@
     if (!target || sending || Date.now() < hold) return;
     clearTimeout(seekTimer); seekTimer = setTimeout(() => api(`/rooms/${enc(target)}/seek`, { seconds: player.currentTime }).catch(() => {}), 300);
   });
+  // ---- THE NAS: the box's library (NAS + hard drive) inside the player's own song list ----
+  // An album or a search loads into the list like phone songs: same timeline, next/previous, cover and waves.
+  // On THIS PHONE it streams from the box; in a room the room plays it straight from the NAS, nothing is copied.
+  let phoneSongs = null, nasTitle = '';
+  const head = document.querySelector('.page[aria-label="Songs"] .head');
+  const nasBtn = document.createElement('button'); nasBtn.type = 'button'; nasBtn.className = 'tog nas';
+  nasBtn.style.cssText = '--t:#a81d36;--b:#74091c;--d:#470410;--e:#2a0209';
+  nasBtn.textContent = '🗄 NAS';
+  if (head) {
+    head.append(nasBtn);
+    nasBtn.addEventListener('pointerdown', () => nasBtn.classList.add('down'));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => nasBtn.addEventListener(ev, () => nasBtn.classList.remove('down')));
+  }
+  const nasCss = document.createElement('style');
+  nasCss.textContent = `
+  .nas-box{width:min(380px,100%);max-height:86vh;display:flex;flex-direction:column}
+  .nas-box input{width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;font:600 14px system-ui,sans-serif}
+  .nas-list{overflow:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+  .po-box .nas-row{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 0;padding:8px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;text-align:left;cursor:pointer;font:700 13px/1.25 system-ui,sans-serif}
+  .nas-row img,.nas-row span.ph{display:block;flex:none;width:44px;height:44px;border-radius:8px;object-fit:cover;background:linear-gradient(135deg,#74091c,#d97a06 50%,#0d2a78)}
+  .nas-row small{display:block;margin-top:3px;font-weight:600;font-size:11px;color:rgba(255,255,255,.65)}`;
+  document.head.append(nasCss);
+  const nasSheet = document.createElement('div'); nasSheet.className = 'po-sheet';
+  nasSheet.innerHTML = '<div class="po-box nas-box" role="dialog" aria-label="The NAS"><h3>THE NAS</h3><input type="search" placeholder="Search songs, artists, albums" aria-label="Search the NAS"><div class="nas-list"></div></div>';
+  document.body.append(nasSheet);
+  nasSheet.addEventListener('click', e => { if (e.target === nasSheet) nasSheet.classList.remove('on'); });
+  const nasList = nasSheet.querySelector('.nas-list'), nasQ = nasSheet.querySelector('input');
+  const note = t => { const n = document.createElement('div'); n.className = 'po-note'; n.textContent = t; return n; };
+  const row = (pic, title, sub, onTap) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'nas-row';
+    b.innerHTML = (pic ? '<img alt="" loading="lazy">' : '<span class="ph"></span>') + '<div><span class="tt2"></span><small></small></div>';
+    if (pic) b.querySelector('img').src = pic;
+    b.querySelector('.tt2').textContent = title; b.querySelector('small').textContent = sub;
+    b.addEventListener('click', onTap); return b;
+  };
+  let albums = null;
+  async function openNas() {
+    if (phoneSongs) { backToPhone(); return; }   // the button reads PHONE while the NAS list is showing
+    nasSheet.classList.add('on'); nasQ.value = '';
+    nasList.replaceChildren(note('Reading the NAS…'));
+    try { albums = await api('/library/albums'); showAlbums(); }
+    catch (e) { nasList.replaceChildren(note('The box did not answer: ' + e.message)); }
+  }
+  function showAlbums() {
+    if (!albums.length) { nasList.replaceChildren(note('No music on the box yet. On the box page, FIX-IT → Music folders: add the NAS folder.')); return; }
+    nasList.replaceChildren(...albums.map(a => row(a.art ? '/art/' + a.art : null, a.album, a.artist + ' · ' + a.tracks + (a.tracks === 1 ? ' song' : ' songs'),
+      async () => { try { const full = await api('/library/album/' + a.id); load(full.tracks, a.album); } catch (e) { flash(e.message); } })));
+  }
+  let qTimer;
+  nasQ.addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(async () => {
+    const q = nasQ.value.trim(); if (!q) { if (albums) showAlbums(); return; }
+    try {
+      const hits = await api('/library/search?q=' + enc(q));
+      nasList.replaceChildren(...(hits.length ? [row(null, 'Play all ' + hits.length + ' results', '“' + q + '”', () => load(hits, q))] : [note('Nothing on the NAS matches “' + q + '”.')]),
+        ...hits.map((t, i) => row(t.art, t.title, [t.artist, t.album].filter(Boolean).join(' · '), () => load(hits, q, i))));
+    } catch (e) { nasList.replaceChildren(note(e.message)); }
+  }, 250); });
+
+  function load(tracks, title, start = 0) {
+    nasSheet.classList.remove('on');
+    if (!tracks.length) return;
+    if (!phoneSongs) phoneSongs = songs;
+    nasTitle = title;
+    songs = tracks.map(t => {
+      const pic = t.art ? Object.assign(new Image(), { src: t.art }) : null;
+      return { id: 'nas-' + t.id, title: t.title, artist: t.artist || '', album: t.album || '', year: '', blob: null, url: t.url,
+        art: t.art ? { type: 'image/jpeg' } : null, artUrl: t.art || null, artPic: pic, boxId: t.id, nas: true };
+    });
+    cur = -1; nasBtn.textContent = '📱 PHONE';
+    render();
+    play(start);
+  }
+  function backToPhone() {
+    if (!phoneSongs) return;
+    if (target) api(`/rooms/${enc(target)}/pause`, {}).catch(() => {});
+    hold = Date.now() + 1500; player.pause(); player.removeAttribute('src'); player.load();
+    songs = phoneSongs; phoneSongs = null; cur = -1; nasBtn.textContent = '🗄 NAS';
+    render();
+  }
+  nasBtn.addEventListener('click', openNas);
+  // the list's footer says where the songs come from; adding phone songs goes back to the phone list first
+  const origRender = window.render;
+  window.render = function () {
+    origRender.apply(this, arguments);
+    if (phoneSongs) { const c = document.querySelector('.count'); if (c) c.textContent = songs.length + (songs.length === 1 ? ' song' : ' songs') + ' from the NAS · ' + nasTitle; }
+  };
+  const origAdd = window.addFiles;
+  window.addFiles = function (files) { if (phoneSongs) backToPhone(); return origAdd(files); };
+
   if (target) audible(false);
 })();
