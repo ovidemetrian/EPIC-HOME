@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EPIC HOME Server</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0f24">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{ --red:#74091c; --o1:#d97a06; --o2:#f4b322; --blue:#0d2a78; --ink:#fff; --dim:rgba(255,255,255,.66); }
+*{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html,body{ height:100%; background:#05070f; color:var(--ink); font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+
+/* background: amber left, blue to near-black navy right, slow lava lamp, rays, sparkles */
+.bg{ position:fixed; inset:0; overflow:hidden; background:linear-gradient(90deg,#3a1600 0%,#1a1030 50%,#040714 100%); }
+.blob{ position:absolute; width:70vmax; height:70vmax; border-radius:50%; filter:blur(70px); opacity:.85; }
+.b1{ background:radial-gradient(circle,#ff9a1a 0%,#e0560b 45%,transparent 70%); width:110vw; height:110vh; left:-55vw; top:-5vh; animation:l1 38s ease-in-out infinite; }
+.b2{ background:radial-gradient(circle,#2a5cff 0%,#0d2a78 45%,transparent 70%); width:110vw; height:110vh; right:-60vw; top:-5vh; animation:l2 44s ease-in-out infinite; }
+.b3{ background:radial-gradient(circle,#ffb94a 0%,transparent 60%); left:20vmax; bottom:-30vmax; width:45vmax; height:45vmax; opacity:.45; animation:l3 52s ease-in-out infinite; }
+@keyframes l1{ 50%{ transform:translate(12vw,10vh) scale(1.12); } }
+@keyframes l2{ 50%{ transform:translate(-12vw,-8vh) scale(1.15); } }
+@keyframes l3{ 50%{ transform:translate(-10vmax,-26vmax) scale(.85); } }
+.rays{ position:absolute; left:50%; top:50%; width:220vmax; height:220vmax; margin:-110vmax; opacity:.10;
+  background:repeating-conic-gradient(from 0deg,#fff 0deg 2deg,transparent 2deg 15deg); animation:spin 160s linear infinite; mask:radial-gradient(circle,#000 0%,transparent 60%); -webkit-mask:radial-gradient(circle,#000 0%,transparent 60%); }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.spk{ position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; box-shadow:0 0 6px #fff; animation:tw 4s ease-in-out infinite; opacity:0; }
+@keyframes tw{ 50%{ opacity:.9; } }
+
+/* fixed square stage, same on phone and computer */
+.stage{ position:fixed; left:50%; top:50%; width:min(100vw,100dvh,760px); aspect-ratio:1; transform:translate(-50%,-50%);
+  display:flex; flex-direction:column; padding:14px; }
+header{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+header h1{ font-size:15px; letter-spacing:.18em; font-weight:800; }
+header small{ color:var(--dim); font-size:11px; letter-spacing:.06em; }
+.dot{ width:9px; height:9px; border-radius:50%; background:#666; display:inline-block; margin-right:6px; }
+.dot.on{ background:#3dff8a; box-shadow:0 0 10px #3dff8a; }
+.pages{ flex:1; position:relative; margin:10px 0; }
+.page{ position:absolute; inset:0; overflow:auto; padding:2px; opacity:0; transform:translateX(30px); pointer-events:none; transition:.35s; scrollbar-width:none; }
+.page::-webkit-scrollbar{ display:none; }
+.page.on{ opacity:1; transform:none; pointer-events:auto; }
+.page h2{ font-size:12px; letter-spacing:.22em; color:var(--dim); margin:2px 0 8px; font-weight:700; }
+
+/* raised 3D keys: level, sink only under the finger, the active one glows */
+.key{ border:0; color:#fff; font:700 12.5px/1 system-ui,sans-serif; letter-spacing:.12em; padding:13px 12px; border-radius:12px; cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), inset 0 -3px 0 rgba(0,0,0,.35), 0 4px 0 rgba(0,0,0,.45), 0 8px 14px rgba(0,0,0,.35);
+  transition:transform .08s, box-shadow .08s, filter .2s; text-transform:uppercase; }
+.key:active{ transform:translateY(3px); box-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.35), 0 1px 0 rgba(0,0,0,.45), 0 3px 6px rgba(0,0,0,.35); }
+.key.red{ background:linear-gradient(180deg,#8c0f26,var(--red)); }
+.key.org{ background:linear-gradient(180deg,var(--o2),var(--o1)); color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.35); }
+.key.blu{ background:linear-gradient(180deg,#163a9a,var(--blue)); }
+.key.on{ filter:brightness(1.15); box-shadow:inset 0 1px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(0,0,0,.35), 0 4px 0 rgba(0,0,0,.45), 0 0 18px rgba(244,179,34,.7); }
+.key:disabled{ opacity:.45; }
+
+nav{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+
+.card{ background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:11px; margin-bottom:9px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.row{ display:flex; align-items:center; gap:8px; }
+.grow{ flex:1; min-width:0; }
+.title{ font-weight:800; font-size:15px; }
+.sub{ color:var(--dim); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pill{ font-size:10.5px; letter-spacing:.1em; padding:3px 7px; border-radius:20px; background:rgba(255,255,255,.12); }
+.pill.play{ background:rgba(61,255,138,.18); color:#9dffc2; }
+input[type=range]{ width:100%; accent-color:var(--o2); }
+.vol{ display:grid; grid-template-columns:90px 1fr 30px; align-items:center; gap:8px; margin-top:6px; font-size:12px; color:var(--dim); }
+.grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+.grid .key{ padding:20px 8px; }
+.albums{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+.alb{ background:rgba(0,0,0,.42); border-radius:12px; overflow:hidden; cursor:pointer; border:1px solid rgba(255,255,255,.1); }
+.alb .art{ aspect-ratio:1; background:linear-gradient(135deg,var(--red),var(--o1) 50%,var(--blue)); background-size:cover; background-position:center; display:grid; place-items:center; font-size:26px; }
+.alb div:last-child{ padding:6px 7px; font-size:11.5px; line-height:1.25; }
+.alb b{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+select,input[type=search],input[type=text]{ width:100%; background:rgba(0,0,0,.5); color:#fff; border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:10px; font-size:14px; }
+.toolbar{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:9px; }
+.issue{ border-left:4px solid var(--o2); }
+.issue.okk{ border-left-color:#3dff8a; }
+.log{ font:12px/1.5 ui-monospace,Menlo,monospace; color:var(--dim); }
+.toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(80px); background:rgba(0,0,0,.85); border:1px solid rgba(255,255,255,.2); padding:10px 16px; border-radius:12px; transition:.3s; z-index:30; max-width:90vw; font-size:13.5px; }
+.toast.on{ transform:translateX(-50%); }
+
+/* MADE BY OVI: draggable, glowing; tap opens the info page */
+#badge{ position:fixed; right:12px; bottom:12px; z-index:40; padding:7px 11px; border-radius:20px; font:800 10.5px/1 system-ui,sans-serif; letter-spacing:.16em;
+  background:linear-gradient(90deg,var(--red),var(--o1),var(--o2),var(--blue)); background-size:300% 100%; color:#fff; cursor:grab; touch-action:none; user-select:none;
+  box-shadow:0 0 14px rgba(244,179,34,.55); animation:bg 9s ease-in-out infinite; }
+@keyframes bg{ 50%{ background-position:100% 0; } }
+#info{ position:fixed; inset:0; z-index:50; background:rgba(3,5,14,.92); display:none; overflow:auto; }
+#info.on{ display:block; }
+#info .in{ max-width:620px; margin:0 auto; padding:26px 20px 60px; }
+#info h3{ letter-spacing:.16em; margin:18px 0 6px; font-size:13px; color:var(--o2); }
+#info p, #info li{ color:rgba(255,255,255,.85); margin:6px 0; }
+#info ul{ padding-left:18px; }
+.foot{ text-align:center; color:var(--dim); font-size:11px; margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="rays"></div></div>
+
+<main class="stage">
+  <header>
+    <div><h1>EPIC HOME</h1><small><span class="dot" id="dot"></span><span id="hdr">Connecting to the box…</span></small></div>
+    <button class="key blu" id="refresh" title="Find the speakers again">↻</button>
+  </header>
+
+  <section class="pages">
+    <div class="page on" id="p-rooms"><h2>ROOMS</h2><div id="rooms"></div></div>
+
+    <div class="page" id="p-music"><h2>MUSIC · LOCAL DRIVE + NAS</h2>
+      <div class="toolbar"><input type="search" id="q" placeholder="Search songs, artists, albums"><select id="target"></select></div>
+      <div id="results"></div>
+      <div class="albums" id="albums"></div>
+    </div>
+
+    <div class="page" id="p-scenes"><h2>SCENES</h2>
+      <div class="toolbar" style="grid-template-columns:1fr"><select id="sceneRoom"></select></div>
+      <div class="grid" id="scenes"></div>
+    </div>
+
+    <div class="page" id="p-care"><h2>FIX-IT</h2>
+      <div id="issues"></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin:4px 0 12px">
+        <button class="key org" id="repair">REPAIR NOW</button>
+        <button class="key blu" id="check">CHECK AGAIN</button>
+        <button class="key red" id="learn">INSTALLER: LEARN THIS HOUSE</button>
+        <button class="key blu" id="rescan">RESCAN MUSIC</button>
+      </div>
+      <div class="card"><div class="title">Music folders</div><div class="sub" style="white-space:normal">One per line: the local drive and the NAS mount.</div>
+        <textarea id="folders" rows="3" style="width:100%;margin-top:8px;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px;font:13px ui-monospace,monospace"></textarea>
+        <button class="key org" id="saveFolders" style="margin-top:8px;width:100%">SAVE &amp; SCAN</button></div>
+      <div class="card"><div class="title">What the box did</div><div class="log" id="log"></div></div>
+    </div>
+  </section>
+
+  <nav>
+    <button class="key red on" data-p="rooms">ROOMS</button>
+    <button class="key org" data-p="music">MUSIC</button>
+    <button class="key blu" data-p="scenes">SCENES</button>
+    <button class="key red" data-p="care">FIX-IT</button>
+  </nav>
+</main>
+
+<div id="badge">MADE BY OVI</div>
+<div id="info"><div class="in">
+  <button class="key blu" id="closeInfo" style="float:right">CLOSE</button>
+  <h2 style="letter-spacing:.2em;font-size:16px">EPIC HOME SERVER</h2>
+  <p>The box behind the EPIC HOME panel. It sits in the house (an Intel NUC or any small Linux computer), finds the Sonos speakers on the network and runs them directly, with no cloud account and no internet needed.</p>
+  <h3>WHAT IT DOES</h3>
+  <ul>
+    <li><b>Rooms:</b> play, pause, skip, volume, grouping, TV sound, night sound and speech enhancement.</li>
+    <li><b>Music:</b> indexes the local hard drive and the NAS and streams any album, artist or search to any room.</li>
+    <li><b>Scenes:</b> Morning, Dinner, Cinema, Party, Relax and Goodnight: one press, the whole house.</li>
+    <li><b>Fix-it:</b> checks the house every few minutes and regroups rooms that fell apart on their own. A service call becomes a line in the log.</li>
+    <li><b>Installer mode:</b> one press learns the house as installed (every room and which rooms play together) and keeps it that way.</li>
+  </ul>
+  <h3>HOW IT WAS MADE</h3>
+  <p>Designed by Ovi Demetrian from 30 years in the last ten feet: home theaters, whole-house audio and control panels. Node.js server, local Sonos control over the home network, and this page installs on the home screen as an app.</p>
+  <p class="foot">Design by Ovi Demetrian · Smart Homes by Ovi / Media Content Delivery, LLC<br>Built with Claude · Not affiliated with Sonos, Inc.</p>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const TOKEN = new URLSearchParams(location.search).get('token') || localStorage.getItem('epicToken') || '';
+if (TOKEN) try { localStorage.setItem('epicToken', TOKEN); } catch {}
+const api = async (path, body) => {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+};
+const toast = (t, ms = 2600) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on'), ms); };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const enc = encodeURIComponent;
+let status = null, roomNames = [];
+
+// sparkles
+for (let i = 0; i < 26; i++) { const s = document.createElement('i'); s.className = 'spk'; s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%'; s.style.animationDelay = (Math.random() * 4).toFixed(2) + 's'; $('.bg').append(s); }
+
+// pages
+$$('nav .key').forEach(b => b.onclick = () => show(b.dataset.p));
+function show(p) { $$('nav .key').forEach(b => b.classList.toggle('on', b.dataset.p === p)); $$('.page').forEach(x => x.classList.toggle('on', x.id === 'p-' + p));
+  if (p === 'rooms') loadRooms(); if (p === 'music') loadMusic(); if (p === 'care') loadCare(); }
+
+async function loadStatus() {
+  try {
+    status = await api('/api/status');
+    roomNames = status.house.groups.flatMap(g => g.rooms.map(r => r.name)).sort();
+    $('#dot').classList.add('on');
+    $('#hdr').textContent = `${roomNames.length} rooms · ${status.library.tracks} songs`;
+    const opts = roomNames.map(n => `<option>${esc(n)}</option>`).join('');
+    const keep = [$('#target').value, $('#sceneRoom').value];
+    $('#target').innerHTML = opts; $('#sceneRoom').innerHTML = opts;
+    if (keep[0]) $('#target').value = keep[0]; if (keep[1]) $('#sceneRoom').value = keep[1];
+    $('#scenes').innerHTML = status.scenes.map((s, i) => `<button class="key ${['org', 'blu', 'red'][i % 3]}" data-s="${s.id}" data-c="${s.confirm ? 1 : ''}">${esc(s.label)}</button>`).join('');
+    $$('#scenes .key').forEach(b => b.onclick = () => scene(b));
+  } catch (e) { $('#dot').classList.remove('on'); $('#hdr').textContent = 'Box not reachable'; }
+}
+
+async function loadRooms() {
+  try {
+    const groups = await api('/api/rooms');
+    $('#rooms').innerHTML = groups.map(g => {
+      const playing = g.state === 'PLAYING'; const now = g.now || {};
+      const what = now.uri && now.uri.includes('htastream') ? 'TV sound' : (now.title ? `${now.title}${now.artist ? ' · ' + now.artist : ''}` : 'Nothing queued');
+      return `<div class="card"><div class="row"><div class="grow"><div class="title">${esc(g.group)}</div><div class="sub">${esc(what)}</div></div>
+        <span class="pill ${playing ? 'play' : ''}">${playing ? 'PLAYING' : g.state === 'PAUSED_PLAYBACK' ? 'PAUSED' : 'IDLE'}</span>
+        <button class="key ${playing ? 'red' : 'org'}" data-act="${playing ? 'pause' : 'play'}" data-room="${esc(g.coordinator)}">${playing ? '❚❚' : '▶'}</button>
+        <button class="key blu" data-act="next" data-room="${esc(g.coordinator)}">⏭</button></div>
+        ${g.rooms.map(r => `<label class="vol"><span>${esc(r.name)}</span><input type="range" min="0" max="100" value="${r.volume ?? 0}" data-room="${esc(r.name)}"><span>${r.volume ?? '–'}</span></label>`).join('')}</div>`;
+    }).join('') || '<div class="card">No speakers found yet. Press ↻.</div>';
+    $$('#rooms [data-act]').forEach(b => b.onclick = async () => { try { await api(`/api/rooms/${enc(b.dataset.room)}/${b.dataset.act}`, {}); setTimeout(loadRooms, 400); } catch (e) { toast(e.message); } });
+    $$('#rooms input[type=range]').forEach(s => { s.oninput = () => s.nextElementSibling.textContent = s.value; s.onchange = () => api(`/api/rooms/${enc(s.dataset.room)}/volume`, { volume: +s.value }).catch(e => toast(e.message)); });
+  } catch (e) { $('#rooms').innerHTML = `<div class="card">${esc(e.message)}</div>`; }
+}
+
+let albumsLoaded = false;
+async function loadMusic() {
+  if (albumsLoaded) return;
+  try {
+    const albums = await api('/api/library/albums'); albumsLoaded = true;
+    $('#albums').innerHTML = albums.map(a => `<div class="alb" data-id="${a.id}"><div class="art" ${a.art ? `style="background-image:url('/art/${a.art}')"` : ''}>${a.art ? '' : '♪'}</div><div><b>${esc(a.album)}</b>${esc(a.artist)}</div></div>`).join('') || '<div class="card" style="grid-column:1/-1">The library is empty. Add the music folders under FIX-IT.</div>';
+    $$('.alb').forEach(x => x.onclick = () => playLib({ album: x.dataset.id }, x.querySelector('b').textContent));
+  } catch (e) { toast(e.message); }
+}
+let qTimer; $('#q').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(async () => {
+  const q = $('#q').value.trim(); if (!q) { $('#results').innerHTML = ''; return; }
+  const list = await api('/api/library/search?q=' + enc(q)).catch(() => []);
+  $('#results').innerHTML = list.slice(0, 20).map(t => `<div class="card row" data-id="${t.id}" style="cursor:pointer;padding:9px"><div class="grow"><div class="title" style="font-size:14px">${esc(t.title)}</div><div class="sub">${esc(t.artist)} · ${esc(t.album)}</div></div><span class="pill">PLAY</span></div>`).join('');
+  $$('#results [data-id]').forEach(x => x.onclick = () => playLib({ tracks: [x.dataset.id] }, x.querySelector('.title').textContent));
+}, 250); };
+async function playLib(body, label) {
+  const room = $('#target').value; if (!room) return toast('Pick a room first');
+  try { await api(`/api/rooms/${enc(room)}/library`, body); toast(`${label} → ${room}`); } catch (e) { toast(e.message, 4000); }
+}
+
+async function scene(b) {
+  if (b.dataset.c && !confirm(`${b.textContent} turns off the music in every room. Go ahead?`)) return;
+  b.disabled = true;
+  try { const r = await api('/api/scene/' + b.dataset.s, { room: $('#sceneRoom').value }); $$('#scenes .key').forEach(k => k.classList.toggle('on', k === b)); toast(`${r.scene}: ${r.done.join(', ')}`, 4500); }
+  catch (e) { toast(e.message, 4000); } finally { b.disabled = false; }
+}
+
+async function loadCare(repair) {
+  $('#issues').innerHTML = '<div class="card">Checking the house…</div>';
+  try {
+    const r = repair ? await api('/api/doctor/repair', {}) : await api('/api/doctor');
+    $('#issues').innerHTML = (r.fixed || []).map(f => `<div class="card issue okk">Fixed: ${esc(f)}</div>`).join('')
+      + (r.issues.length ? r.issues.map(i => `<div class="card issue">${esc(i.text)}${i.repairable ? ' <span class="pill">REPAIRABLE</span>' : ''}</div>`).join('') : '<div class="card issue okk">All good. Every room is where it should be.</div>');
+  } catch (e) { $('#issues').innerHTML = `<div class="card issue">${esc(e.message)}</div>`; }
+  const cfg = await api('/api/config').catch(() => null); if (cfg && document.activeElement !== $('#folders')) $('#folders').value = (cfg.musicFolders || []).join('\n');
+  await loadStatus(); $('#log').innerHTML = (status?.recent || []).map(x => `${x.t.slice(11, 16)} ${esc(x.s)}`).join('<br>') || 'Nothing yet.';
+}
+$('#repair').onclick = () => loadCare(true);
+$('#check').onclick = () => loadCare();
+$('#learn').onclick = async () => { if (!confirm('Save the house exactly as it is now as the way it should stay?')) return; try { const r = await api('/api/setup/learn', {}); toast(`Learned ${r.rooms.length} rooms and ${r.zones.length} zones`); loadCare(); } catch (e) { toast(e.message); } };
+$('#rescan').onclick = async () => { toast('Scanning the drives…'); try { const r = await api('/api/library/scan', {}); albumsLoaded = false; toast(`${r.tracks} songs${r.problems.length ? ' · ' + r.problems[0] : ''}`, 4500); loadStatus(); } catch (e) { toast(e.message); } };
+$('#saveFolders').onclick = async () => { const folders = $('#folders').value.split('\n').map(s => s.trim()).filter(Boolean); toast('Saving and scanning…'); try { const r = await api('/api/config/folders', { folders }); albumsLoaded = false; toast(`${r.tracks} songs found`); loadStatus(); } catch (e) { toast(e.message); } };
+$('#refresh').onclick = async () => { try { await api('/api/refresh', {}); toast('Speakers found again'); await loadStatus(); loadRooms(); } catch (e) { toast(e.message); } };
+
+// badge: drag anywhere, tap for the info page
+(() => { const b = $('#badge'); let sx, sy, ox, oy, moved = false;
+  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; const r = b.getBoundingClientRect(); ox = r.left; oy = r.top; moved = false; };
+  b.onpointermove = e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+    if (moved) { b.style.left = Math.max(0, Math.min(innerWidth - b.offsetWidth, ox + dx)) + 'px'; b.style.top = Math.max(0, Math.min(innerHeight - b.offsetHeight, oy + dy)) + 'px'; b.style.right = b.style.bottom = 'auto'; } };
+  b.onpointerup = () => { sx = null; if (!moved) $('#info').classList.add('on'); };
+})();
+$('#closeInfo').onclick = () => $('#info').classList.remove('on');
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+loadStatus().then(loadRooms);
+setInterval(() => { if ($('#p-rooms').classList.contains('on') && !document.hidden) loadRooms(); }, 5000);
+</script>
+</body>
+</html>
