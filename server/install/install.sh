@@ -11,6 +11,11 @@ id epichome >/dev/null 2>&1 || useradd --system --home /var/lib/epic-home --shel
 
 mkdir -p /opt/epic-home-server /etc/epic-home /var/lib/epic-home /srv/music
 cp -r "$SRC/src" "$SRC/public" "$SRC/package.json" "$SRC/config.example.json" /opt/epic-home-server/
+# the EPIC HOME panel itself (served live at /panel/)
+mkdir -p /opt/epic-home-server/panel
+for f in index.html demo.html theme.css theme.js logo.svg manifest.json sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
+  [ -f "$SRC/../$f" ] && cp "$SRC/../$f" /opt/epic-home-server/panel/
+done
 [ -f "$SRC/package-lock.json" ] && cp "$SRC/package-lock.json" /opt/epic-home-server/
 (cd /opt/epic-home-server && npm install --omit=dev --silent)
 [ -f /etc/epic-home/config.json ] || cp /opt/epic-home-server/config.example.json /etc/epic-home/config.json

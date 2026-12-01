@@ -77,6 +77,7 @@ export async function runScene({ house, library, baseUrl, scene, id, room, log }
     done.push(`volume ${scene.volume}`);
   }
   if (scene.sleepMinutes) { await lead.sleep(scene.sleepMinutes); done.push(`sleep timer ${scene.sleepMinutes} min`); }
+  await house.refresh().catch(() => {});   // the house changed shape: remember it
   log?.(`scene ${scene.label}: ${done.join('; ')}`);
   return { scene: scene.label, done };
 }
