@@ -13,7 +13,19 @@ The box behind the EPIC HOME panel. It's a small local server for an Intel NUC, 
 | **Scenes** | Morning, Dinner, Cinema, Party, Relax, Goodnight. These are the same scenes as the EPIC HOME panel, and you can add your own in the config. |
 | **Fix-it** | Every 5 minutes it checks the house, and if rooms that belong together have split, it regroups them by itself. It also reports offline speakers and an unmounted NAS in plain words. |
 | **Installer mode** | One press learns the house as installed (every room and which rooms play together) and saves that as how it should stay. |
-| **Panel** | Serves its own control page at `http://<box>:8080`, which installs on the home screen as an app. |
+| **Panels** | The live EPIC HOME panel at `/panel/`, and the technician's page at `/`. Both install on the home screen as apps. |
+
+## The live panel
+
+Open `http://<box>:8080/panel/` on any phone or tablet in the house. It's the same EPIC HOME panel as the [GitHub demo](https://ovidemetrian.github.io/EPIC-HOME/), with three differences:
+
+- **The rooms are the real rooms.** The panel reads them from the speakers, with their real names.
+- **Every press reaches the speakers:** play, pause, skip, volume, mute, grouping, TV sound, HUSH and RESUME, and scenes. Scenes run on the box, with real music from the drive and NAS.
+- **What a person says, happens.** Voice commands change the panel, and the panel's change goes to the speakers.
+
+It also listens the other way. Changes made in the Sonos app, by Claude or from a keypad show up on the panel within a few seconds. A green **LIVE** chip at the top says it's connected to the box.
+
+The box's own page (`http://<box>:8080/`) is the technician's view: rooms, the music library, scenes, FIX-IT and Installer mode.
 
 ## Install on the box (Ubuntu / EpicOS)
 
