@@ -36,6 +36,8 @@ The box also serves the [Möbius Bar Mini Player](https://github.com/ovidemetria
 
 Each song is copied to the box once, into `From phones` inside the music library, so it's there afterwards for any room or scene. The same song sent again is recognised by its content and isn't copied twice. The Mini Player on GitHub Pages stays as it is: a secure web page can't talk to the box on the home network, so PLAY ON only appears in the box's copy.
 
+**The NAS in the player:** the box's copy also has a **🗄 NAS** key on the Songs page. It lists every album on the NAS and the hard drive, with covers and search. Tap an album or a search result and it loads into the player's own list, with the same timeline, next/previous, cover and waves. On THIS PHONE it streams from the box. In a room, the room plays it straight from the NAS and nothing is copied. The key then reads **📱 PHONE** and goes back to your own songs.
+
 ## Lights, locks and climate (Home Assistant)
 
 The box drives the speakers itself. Everything else goes through [Home Assistant](https://www.home-assistant.io/), running locally, either on the same NUC or on its own box (a Home Assistant Green, for example). Home Assistant handles Lutron, Hue, Z-Wave, Zigbee, Thread and Matter, so EPIC HOME works the same whatever brand is in the house.
