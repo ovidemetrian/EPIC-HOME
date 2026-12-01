@@ -8,6 +8,7 @@
   "token": "",
   "autoRepair": true,
   "doctorMinutes": 5,
+  "homeAssistant": { "url": "", "token": "", "nightTemperature": 68 },
   "house": { "rooms": [], "zones": [] },
   "scenes": {}
 }
