@@ -13,7 +13,7 @@ The box behind the EPIC HOME panel. It's a small local server for an Intel NUC, 
 | **Scenes** | Morning, Dinner, Cinema, Party, Relax, Goodnight. These are the same scenes as the EPIC HOME panel, and you can add your own in the config. |
 | **Fix-it** | Every 5 minutes it checks the house, and if rooms that belong together have split, it regroups them by itself. It also reports offline speakers and an unmounted NAS in plain words. |
 | **Installer mode** | One press learns the house as installed (every room and which rooms play together) and saves that as how it should stay. |
-| **Panels** | The live EPIC HOME panel at `/panel/`, the Möbius Bar Mini Player at `/mini/`, and the technician's page at `/`. All install on the home screen as apps. |
+| **Panels** | The live EPIC HOME panel at `/panel/`, the Möbius Bar Mini Player at `/mini/`, and the technician's page at `/`. All three can go on the home screen, but as shortcuts: the box serves plain `http` on the home network, and phones only install full apps from secure `https` pages. |
 
 ## The live panel
 
