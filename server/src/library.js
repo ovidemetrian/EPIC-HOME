@@ -58,6 +58,18 @@ export class Library {
     return this.status();
   }
 
+  // A song sent from a phone: already saved in a music folder, add it now instead of waiting for the next scan.
+  async addFile(file, root, extra = {}) {
+    const ext = path.extname(file).toLowerCase();
+    if (!AUDIO[ext]) throw new Error('That file is not a song the speakers can play.');
+    const id = idFor(file), st = await fsp.stat(file);
+    const t = { ...(await describe(file, id, ext, st, root)), ...extra };
+    this.tracks.set(id, t); await this.save();
+    return t;
+  }
+  bySha(sha) { return [...this.tracks.values()].find(t => t.sha === sha && fs.existsSync(t.file)) || null; }
+  static isAudio(name) { return !!AUDIO[path.extname(name).toLowerCase()]; }
+
   status() { return { tracks: this.tracks.size, folders: this.folders, lastScan: this.lastScan, scanning: this.scanning, problems: this.problems }; }
 
   get(id) { return this.tracks.get(id) || null; }

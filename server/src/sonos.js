@@ -81,6 +81,11 @@ export class Player {
   next()  { return this.call('av', 'Next', { InstanceID: 0 }); }
   prev()  { return this.call('av', 'Previous', { InstanceID: 0 }); }
 
+  seek(seconds) {
+    const t = Math.max(0, Math.round(+seconds || 0));
+    const hms = [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map((n, i) => i ? String(n).padStart(2, '0') : String(n)).join(':');
+    return this.call('av', 'Seek', { InstanceID: 0, Unit: 'REL_TIME', Target: hms });
+  }
   async state() { return tag(await this.call('av', 'GetTransportInfo', { InstanceID: 0 }), 'CurrentTransportState'); }
   async volume() { return +tag(await this.call('rc', 'GetVolume', { InstanceID: 0, Channel: 'Master' }), 'CurrentVolume'); }
   setVolume(v) { return this.call('rc', 'SetVolume', { InstanceID: 0, Channel: 'Master', DesiredVolume: clamp(v) }); }
