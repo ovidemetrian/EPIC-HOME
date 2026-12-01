@@ -129,7 +129,7 @@
     if (r === false || !ready) return r;
     snap = take(); lastLocal = Date.now();
     api('/scene/' + enc(id), { room: real[cur] })
-      .then(x => log(`Live: ${x.scene}: ${x.done.join('; ')}`))
+      .then(x => { log(`Live: ${x.scene}: ${x.done.join('; ')}`); if (x.warnings && x.warnings.length) { x.warnings.forEach(w => log(`Check: ${w}`)); toast(x.warnings.join(' ')); } })
       .catch(e => toast(e.message))
       .finally(() => setTimeout(() => pull().catch(() => {}), 1500));
     return r;

@@ -27,6 +27,27 @@ It also listens the other way. Changes made in the Sonos app, by Claude or from 
 
 The box's own page (`http://<box>:8080/`) is the technician's view: rooms, the music library, scenes, FIX-IT and Installer mode.
 
+## Lights, locks and climate (Home Assistant)
+
+The box drives the speakers itself. Everything else goes through [Home Assistant](https://www.home-assistant.io/), running locally, either on the same NUC or on its own box (a Home Assistant Green, for example). Home Assistant handles Lutron, Hue, Z-Wave, Zigbee, Thread and Matter, so EPIC HOME works the same whatever brand is in the house.
+
+1. In Home Assistant, give each area the same name as the room's speaker (Living Room, Kitchen…).
+2. Make a long-lived access token (your Home Assistant profile → Security).
+3. On the box page, go to FIX-IT → Home Assistant, paste the address and the token, and press CONNECT. The box only saves them after Home Assistant answers.
+
+What the scenes do with them:
+
+| Scene | Lights, locks, climate |
+|---|---|
+| Morning | Room lights to 70%, rising over 20 seconds |
+| Dinner | Room lights to 40% |
+| Cinema | Room lights to 8% |
+| Party | Every light to 80% |
+| Relax | Room lights to 30% |
+| Goodnight | Every light off, every lock locked and checked, night temperature (68° unless `nightTemperature` says otherwise) |
+
+Every lock is checked after Goodnight. If one doesn't confirm, the panel names it ("Garage door did not lock. Check it.") instead of claiming the house is locked. Devices that are offline are skipped and listed on FIX-IT. Any scene can be changed with `haScenes` in the config, in the same format as the defaults in `src/ha.js`.
+
 ## Install on the box (Ubuntu / EpicOS)
 
 ```bash
@@ -58,6 +79,7 @@ The service waits for network mounts. If the NAS is off, its music stays in the 
   "sonosHosts": [],
   "token": "",
   "autoRepair": true,
+  "homeAssistant": { "url": "http://homeassistant.local:8123", "token": "…", "nightTemperature": 68 },
   "house": { "rooms": [], "zones": [] },
   "scenes": {
     "bbq": { "label": "BBQ", "rooms": ["Dining Room", "Backyard"], "group": true,
@@ -87,15 +109,19 @@ POST /api/library/scan
 POST /api/scene/:id                   {"room": "Living Room"}
 GET  /api/doctor        POST /api/doctor/repair
 POST /api/setup/learn
+GET  /api/ha                          Home Assistant: connected, lights, locks, what is not answering
+POST /api/config/ha                   {"url": "...", "token": "..."}  (saved only if Home Assistant answers)
+POST /api/ha/service                  {"service": "light.turn_on", "entity_id": "light.kitchen", "data": {"brightness_pct": 50}}
 ```
 
 ## Try it without speakers
 
-`test/mock-sonos.js` is a pretend four-room Sonos house that answers like real players do, down to fetching the queued music from the box.
+`test/mock-sonos.js` is a pretend four-room Sonos house that answers like real players do, down to fetching the queued music from the box. `test/mock-ha.js` is a pretend Home Assistant with lights in rooms, two locks (one jams on purpose), a thermostat and one light that's offline.
 
 ```bash
 npm install
 npm run mock          # pretend speakers on 127.0.0.1:1401-1404
+npm run mock-ha       # pretend Home Assistant on 127.0.0.1:8123, token "test-token"
 # in a second terminal, with "sonosHosts": ["127.0.0.1:1401"] and "publicHost": "127.0.0.1" in config.json:
 npm start
 ```
@@ -105,7 +131,7 @@ npm start
 - It uses Sonos's local network control, the same control used by Home Assistant and most pro control systems. Sonos doesn't officially document it, and a future firmware update could change it.
 - The box and the speakers must be on the same network or VLAN, or have SSDP and port 1400 bridged between them.
 - Apple Music, Spotify and other streaming services still go through the Sonos app or Claude's Sonos connector. This box handles your own music.
-- Lights come next.
+- On the live panel, the LIGHTS, SECURITY and CLIMATE pages are still the demo. Today Home Assistant is reached through the scenes. Wiring those pages to Home Assistant is the next step.
 
 ---
 
