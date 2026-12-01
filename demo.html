@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EPIC HOME · The Manual</title>
+<meta name="theme-color" content="#0a0f24">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root{ --red:#74091c; --o1:#d97a06; --o2:#f4b322; --blue:#0d2a78; --dim:rgba(255,255,255,.7); }
+*{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html,body{ height:100%; background:#05070f; color:#fff; font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+
+/* the common background: amber left, blue to near-black navy right, slow lava lamp, rays, sparkles */
+.bg{ position:fixed; inset:0; overflow:hidden; background:linear-gradient(90deg,#3a1600 0%,#1a1030 50%,#040714 100%); }
+.blob{ position:absolute; border-radius:50%; filter:blur(70px); opacity:.85; }
+.b1{ background:radial-gradient(circle,#ff9a1a 0%,#e0560b 45%,transparent 70%); width:110vw; height:110vh; left:-55vw; top:-5vh; animation:l1 38s ease-in-out infinite; }
+.b2{ background:radial-gradient(circle,#2a5cff 0%,#0d2a78 45%,transparent 70%); width:110vw; height:110vh; right:-60vw; top:-5vh; animation:l2 44s ease-in-out infinite; }
+@keyframes l1{ 50%{ transform:translate(12vw,10vh) scale(1.12); } }
+@keyframes l2{ 50%{ transform:translate(-12vw,-8vh) scale(1.15); } }
+.rays{ position:absolute; left:50%; top:50%; width:220vmax; height:220vmax; margin:-110vmax; opacity:.10;
+  background:repeating-conic-gradient(from 0deg,#fff 0deg 2deg,transparent 2deg 15deg); animation:spin 160s linear infinite;
+  mask:radial-gradient(circle,#000 0%,transparent 60%); -webkit-mask:radial-gradient(circle,#000 0%,transparent 60%); }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.spk{ position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; box-shadow:0 0 6px #fff; animation:tw 4s ease-in-out infinite; opacity:0; }
+@keyframes tw{ 50%{ opacity:.9; } }
+
+/* fixed square stage: phone on the left, the story on the right */
+.stage{ position:fixed; left:50%; top:50%; width:min(100vw,100dvh); height:min(100vw,100dvh); transform:translate(-50%,-50%);
+  display:grid; grid-template-columns:46% 54%; grid-template-rows:1fr auto; padding:3%; gap:0 3%; }
+.phoneBox{ grid-row:1/3; position:relative; display:flex; align-items:center; justify-content:center; }
+.phone{ position:absolute; width:390px; height:844px; border-radius:46px; overflow:hidden; background:#000;
+  box-shadow:0 0 0 10px #111, 0 0 0 12px #333, 0 30px 70px rgba(0,0,0,.6), 0 0 60px rgba(244,179,34,.25); transform-origin:center center; }
+.phone iframe{ width:100%; height:100%; border:0; display:block; }
+.tag{ position:absolute; left:50%; transform:translateX(-50%); bottom:2%; font:800 9px/1 system-ui; letter-spacing:.2em; color:var(--dim); white-space:nowrap; }
+
+.story{ display:flex; flex-direction:column; justify-content:center; min-width:0; }
+.brand{ font:900 clamp(11px,2.1vmin,16px)/1 system-ui; letter-spacing:.28em; color:var(--o2); margin-bottom:2vmin; }
+.chap{ font:800 clamp(10px,1.7vmin,13px)/1 system-ui; letter-spacing:.2em; color:var(--dim); margin-bottom:1.2vmin; }
+h1{ font-size:clamp(20px,5.2vmin,44px); line-height:1.05; font-weight:900; letter-spacing:-.01em; margin-bottom:1.8vmin; }
+.say{ font-size:clamp(12px,2.7vmin,21px); color:rgba(255,255,255,.9); }
+.quote{ margin-top:2vmin; padding:1.4vmin 1.8vmin; border-left:4px solid var(--o2); background:rgba(0,0,0,.35); border-radius:0 10px 10px 0;
+  font:700 clamp(12px,2.6vmin,20px)/1.3 system-ui; display:none; }
+.quote.on{ display:block; }
+.fade{ animation:fade .6s ease both; }
+@keyframes fade{ from{ opacity:0; transform:translateY(8px); } }
+
+.bar{ display:flex; flex-direction:column; gap:1.4vmin; padding-bottom:1vmin; }
+.dots{ display:flex; gap:5px; flex-wrap:wrap; }
+.dots button{ width:clamp(10px,2.2vmin,16px); height:clamp(10px,2.2vmin,16px); border-radius:50%; border:0; background:rgba(255,255,255,.25); cursor:pointer; }
+.dots button.done{ background:var(--o1); }
+.dots button.now{ background:var(--o2); box-shadow:0 0 10px var(--o2); }
+.prog{ height:4px; background:rgba(255,255,255,.15); border-radius:3px; overflow:hidden; }
+.prog i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--o1),var(--o2)); }
+.keys{ display:grid; grid-template-columns:1fr 1.4fr 1fr 1fr; gap:1.2vmin; }
+
+/* raised 3D keys: level, sink only under the finger, the active one glows */
+.key{ border:0; color:#fff; font:800 clamp(9px,1.8vmin,13px)/1 system-ui,sans-serif; letter-spacing:.12em; padding:clamp(9px,1.9vmin,14px) 4px; border-radius:11px; cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), inset 0 -3px 0 rgba(0,0,0,.35), 0 4px 0 rgba(0,0,0,.45), 0 8px 14px rgba(0,0,0,.35); transition:transform .08s, box-shadow .08s; }
+.key:active{ transform:translateY(3px); box-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.35), 0 1px 0 rgba(0,0,0,.45); }
+.key.red{ background:linear-gradient(180deg,#8c0f26,var(--red)); }
+.key.org{ background:linear-gradient(180deg,var(--o2),var(--o1)); text-shadow:0 1px 1px rgba(0,0,0,.35); }
+.key.blu{ background:linear-gradient(180deg,#163a9a,var(--blue)); }
+.key.on{ box-shadow:inset 0 1px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(0,0,0,.35), 0 4px 0 rgba(0,0,0,.45), 0 0 18px rgba(244,179,34,.75); }
+.key:disabled{ opacity:.4; }
+
+/* recording mode: controls hide, only the story and the phone stay */
+body.rec .bar, body.rec #badge{ visibility:hidden; }
+
+#badge{ position:fixed; right:12px; bottom:12px; z-index:40; padding:7px 11px; border-radius:20px; font:800 10.5px/1 system-ui,sans-serif; letter-spacing:.16em;
+  background:linear-gradient(90deg,var(--red),var(--o1),var(--o2),var(--blue)); background-size:300% 100%; color:#fff; cursor:grab; touch-action:none; user-select:none;
+  box-shadow:0 0 14px rgba(244,179,34,.55); animation:bgm 9s ease-in-out infinite; }
+@keyframes bgm{ 50%{ background-position:100% 0; } }
+#info{ position:fixed; inset:0; z-index:50; background:rgba(3,5,14,.94); display:none; overflow:auto; }
+#info.on{ display:block; }
+#info .in{ max-width:640px; margin:0 auto; padding:26px 20px 60px; }
+#info h3{ letter-spacing:.16em; margin:18px 0 6px; font-size:13px; color:var(--o2); }
+#info p, #info li{ color:rgba(255,255,255,.86); margin:6px 0; }
+#info ul{ padding-left:18px; }
+.foot{ text-align:center; color:var(--dim); font-size:11px; margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="rays"></div></div>
+
+<main class="stage">
+  <div class="phoneBox" id="phoneBox">
+    <div class="phone" id="phone"><iframe id="panel" src="index.html?tour" title="EPIC HOME panel"></iframe></div>
+    <div class="tag">DEMO HOUSE</div>
+  </div>
+  <section class="story">
+    <div class="brand">EPIC HOME · THE MANUAL</div>
+    <div id="card">
+      <div class="chap" id="chap"></div>
+      <h1 id="title">Loading the house…</h1>
+      <p class="say" id="say"></p>
+      <div class="quote" id="quote"></div>
+    </div>
+  </section>
+  <div class="bar">
+    <div class="dots" id="dots"></div>
+    <div class="prog"><i id="prog"></i></div>
+    <div class="keys">
+      <button class="key blu" id="back">◀ BACK</button>
+      <button class="key org" id="play">▶ PLAY</button>
+      <button class="key blu" id="next">NEXT ▶</button>
+      <button class="key red" id="rec" title="Hide the buttons and go full screen for recording">RECORD</button>
+    </div>
+  </div>
+</main>
+
+<div id="badge">MADE BY OVI</div>
+<div id="info"><div class="in">
+  <button class="key blu" id="closeInfo" style="float:right;padding:10px 14px">CLOSE</button>
+  <h2 style="letter-spacing:.2em;font-size:16px">EPIC HOME · THE MANUAL</h2>
+  <p>A guided tour of the EPIC HOME panel. Every chapter shows one thing the panel does, on the panel itself, so the tour can be recorded as a video from start to finish.</p>
+  <h3>TWO EDITIONS OF ONE PANEL</h3>
+  <ul>
+    <li><b>The manual (this page):</b> the panel runs a demo house, so anyone can try every button anywhere.</li>
+    <li><b>The live panel:</b> the same panel, served by the EPIC HOME Server box in the house at <code>http://&lt;box&gt;:8080/panel/</code>. There every press, and everything a person says, reaches the real Sonos speakers. It plays your own music from the hard drive and the NAS.</li>
+  </ul>
+  <h3>RECORDING THE VIDEO</h3>
+  <ul>
+    <li>Use a computer or a tablet, with the browser window square or full screen.</li>
+    <li>Start your screen recorder, press <b>RECORD</b> (the buttons hide and the tour plays from the start), and stop recording at the end card.</li>
+    <li>Press <b>Esc</b> or tap anywhere outside the phone to bring the buttons back.</li>
+  </ul>
+  <p class="foot">Design by Ovi Demetrian · Smart Homes by Ovi / Media Content Delivery, LLC<br>Built with Claude · Not affiliated with Sonos, Inc.</p>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const frame = $('panel');
+let W = null;                         // the panel's window
+const G = expr => W.eval(expr);   // the panel keeps its house in script variables, read them in its own scope
+const R = i => { try { return G('names')[i] || 'Room'; } catch(e) { return 'Room'; } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const tvRoom = () => { const t = G('hasTV').indexOf(true); return t < 0 ? 0 : t; };
+const quietRoom = () => { const q = G('hasTV').indexOf(false); return q < 0 ? 1 : q; };
+const close = () => { try { W.closeVoice(); } catch(e){} ['careSheet','settings'].forEach(id => W.document.getElementById(id)?.classList.remove('open')); try { W.closeGroup(true); W.closeRoomPage(); W.closeSourcePage(); } catch(e){} };
+
+/* The chapters. Each one shows a single idea on the panel itself. */
+const STEPS = [
+  { chap:'WELCOME', title:'One panel. The whole house.', say:() => 'Every colour is a room. Music, TV sound and scenes for every room, from one screen.',
+    run: async () => { try { W.openHome(true); } catch(e){} }, hold:7000 },
+  { chap:'1 · PLAY', title:'Pick a room. Press play.', say:() => `${R(tvRoom())} plays Favorites. The colour always tells you which room you are in.`,
+    run: async () => { W.continueFromHome(); W.setMode('music', true); W.goRoom(tvRoom()); await wait(700); W.pickSource('fav'); }, hold:7000 },
+  { chap:'2 · VOLUME', title:'Volume where you are.', say:() => 'Big, simple steps. The room you see is the room you hear.',
+    run: async () => { for (let i = 0; i < 5; i++){ W.stepVol(2); await wait(350); } }, hold:6000 },
+  { chap:'3 · SCENES', title:'One press, the right mood.', say:() => `Dinner in the ${R(quietRoom())}: soft music at a dinner volume, lights down.`,
+    run: async () => { W.goRoom(quietRoom()); W.setMode('scenes', true); W.render(); await wait(900); W.applyScene('dinner'); }, hold:7000 },
+  { chap:'4 · PARTY', title:'The whole house, together.', say:() => 'Party joins every room into one group. One song everywhere, one volume to rule them.',
+    run: async () => { W.applyScene('party'); }, hold:7000 },
+  { chap:'5 · JUST SAY IT', title:'Humans say it. The AI does it.', say:() => 'Talk to the panel like a person. It understands rooms, music, scenes, volume and grouping.',
+    quote:() => `“Movie night in the ${R(tvRoom())}”`,
+    run: async () => {
+      W.openVoice(); W.stopListening();                     // the manual types the words; no microphone needed
+      const st = W.document.getElementById('vState'), orb = W.document.getElementById('orb');
+      if (st) st.textContent = 'Listening…'; orb?.classList.add('listening');
+      await wait(1800); orb?.classList.remove('listening');
+      W.handle(`Movie night in the ${R(tvRoom())}`); if (st) st.textContent = ''; }, hold:8000 },
+  { chap:'6 · HUSH', title:'Silence, in one press.', say:() => 'HUSH stops every room at once. Live TV is muted, because live TV cannot pause.',
+    run: async () => { close(); W.setMode('music', true); W.render(); await wait(600); W.priorityOne(); }, hold:7000 },
+  { chap:'7 · RESUME', title:'And back, exactly as it was.', say:() => 'RESUME brings back only what it can verify. Nothing is guessed.',
+    run: async () => { W.priorityOne(); }, hold:7000 },
+  { chap:'8 · THE HOUSE', title:'What is playing, everywhere.', say:() => 'Every room in the house on one page, with what each one is doing right now.',
+    run: async () => { W.setMode('playing', true); W.render(); }, hold:7000 },
+  { chap:'9 · EPIC CARE', title:'It fixes itself.', say:() => 'The box checks the house every few minutes. If rooms that belong together fall apart, it puts them back. The service call becomes a line in the log.',
+    run: async () => { W.careTab('sys'); W.careRender(); W.document.getElementById('careSheet').classList.add('open'); W.log('EPIC CARE opened'); }, hold:8000 },
+  { chap:'10 · GOODNIGHT', title:'Goodnight, house.', say:() => 'Music off and lights off in every room, with one press.',
+    run: async () => { close(); W.setMode('scenes', true); W.render(); await wait(800); W.applyScene('goodnight'); }, hold:7000 },
+  { chap:'THE BOX', title:'Real speakers. Your own music.', say:() => 'Behind the panel sits the EPIC HOME Server: a small box in the house that runs the Sonos speakers directly and plays your own music from the hard drive and the NAS. No cloud, and it keeps working when the internet is down.',
+    run: async () => { close(); W.setMode('music', true); W.render(); }, hold:9000 },
+  { chap:'EPIC HOME', title:'Smart Homes by Ovi', say:() => 'Design by Ovi Demetrian · smarthomesbyovi.com',
+    run: async () => { try { W.openHome(true); } catch(e){} }, hold:6000, end:true }
+];
+
+let step = -1, playing = false, timer = null, t0 = 0, raf = 0, busy = false;
+
+function dots(){ $('dots').innerHTML = STEPS.map((s,i) => `<button aria-label="${s.chap}" class="${i < step ? 'done' : i === step ? 'now' : ''}" data-i="${i}"></button>`).join(''); }
+$('dots').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+
+async function go(i){
+  if (!W || busy) return;
+  i = Math.max(0, Math.min(STEPS.length - 1, i));
+  busy = true; clearTimeout(timer); cancelAnimationFrame(raf);
+  if (i < step || (i === 0 && step !== 0)) await reset();
+  // walk forward through skipped chapters quickly so the house is in the right state
+  for (let k = Math.max(step + 1, 0); k < i; k++) { try { await STEPS[k].run(); } catch(e){} }
+  step = i; const s = STEPS[i];
+  $('card').classList.remove('fade'); void $('card').offsetWidth; $('card').classList.add('fade');
+  $('chap').textContent = s.chap; $('title').textContent = s.title; $('say').textContent = s.say();
+  const q = s.quote ? s.quote() : ''; $('quote').textContent = q; $('quote').classList.toggle('on', !!q);
+  $('back').disabled = i === 0; $('next').disabled = i === STEPS.length - 1;
+  dots();
+  try { await s.run(); } catch(e){ console.warn(e); }
+  busy = false;
+  if (playing) schedule(s.hold);
+}
+function schedule(ms){
+  t0 = performance.now();
+  const tick = () => { const p = Math.min(1, (performance.now() - t0) / ms); $('prog').style.width = (p * 100) + '%'; if (p < 1 && playing) raf = requestAnimationFrame(tick); };
+  tick();
+  timer = setTimeout(() => { if (!playing) return; if (STEPS[step].end) { setPlay(false); exitRec(); } else go(step + 1); }, ms);
+}
+function setPlay(on){
+  playing = on; $('play').textContent = on ? '❚❚ PAUSE' : '▶ PLAY'; $('play').classList.toggle('on', on);
+  if (on) { if (step === STEPS.length - 1) go(0); else if (!busy) schedule(STEPS[step].hold); }
+  else { clearTimeout(timer); cancelAnimationFrame(raf); }
+}
+async function reset(){
+  // a fresh panel: reload the demo house
+  step = -1; await new Promise(res => { frame.onload = () => { W = frame.contentWindow; freshHouse(); hideSplash(); setTimeout(res, 400); }; frame.src = 'index.html?tour&r=' + Date.now(); });
+}
+// The manual always shows the same demo house, fresh, and never writes over the house saved on this device.
+function freshHouse(){
+  try {
+    W.eval(`liveReady = false;
+      try { const s = document.getElementById('setup'); s.classList.remove('open'); s.setAttribute('aria-hidden','true'); su = null; } catch(e) {}
+      roomPal = PALETTE.map((_, i) => i); names = roomPal.map(x => PALETTE[x].def); shorts = [];
+      hasTV = roomPal.map(x => PALETTE[x].tv); devices = roomPal.map(x => PALETTE[x].dev.slice());
+      zones = []; portable = null; ace = null; hush = null; lastResume = ''; logEntries.length = 0;
+      icTargets = ALL(); freshState(); buildStrip(); fitRooms(); render();`);
+  } catch(e) { console.warn('fresh house', e); }
+}
+function hideSplash(){ try { const sp = W.document.getElementById('splash'); if (sp) sp.style.display = 'none'; const bf = W.document.getElementById('brandFix'); if (bf) bf.style.opacity = ''; } catch(e){} }
+
+$('play').onclick = () => setPlay(!playing);
+$('next').onclick = () => { go(step + 1); };
+$('back').onclick = () => { go(step - 1); };
+$('rec').onclick = async () => {
+  document.body.classList.add('rec');
+  try { await document.documentElement.requestFullscreen?.(); } catch(e){}
+  setPlay(false); await go(0); setPlay(true);
+};
+function exitRec(){ document.body.classList.remove('rec'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { exitRec(); setPlay(false); } if (e.key === ' ') { e.preventDefault(); setPlay(!playing); } if (e.key === 'ArrowRight') go(step + 1); if (e.key === 'ArrowLeft') go(step - 1); });
+document.querySelector('.stage').addEventListener('click', e => { if (document.body.classList.contains('rec') && !e.target.closest('.phone')) { exitRec(); setPlay(false); } });
+
+// scale the 390×844 phone to fit its half of the square stage
+function fit(){ const b = $('phoneBox').getBoundingClientRect(); const k = Math.min((b.width - 20) / 390, (b.height - 40) / 844); $('phone').style.transform = `scale(${k})`; }
+addEventListener('resize', fit); fit();
+
+// sparkles
+for (let i = 0; i < 26; i++) { const s = document.createElement('i'); s.className = 'spk'; s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%'; s.style.animationDelay = (Math.random() * 4).toFixed(2) + 's'; document.querySelector('.bg').append(s); }
+
+// MADE BY OVI: drag anywhere, tap for the info page
+(() => { const b = $('badge'); let sx = null, sy, ox, oy, moved = false;
+  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; const r = b.getBoundingClientRect(); ox = r.left; oy = r.top; moved = false; };
+  b.onpointermove = e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+    if (moved) { b.style.left = Math.max(0, Math.min(innerWidth - b.offsetWidth, ox + dx)) + 'px'; b.style.top = Math.max(0, Math.min(innerHeight - b.offsetHeight, oy + dy)) + 'px'; b.style.right = b.style.bottom = 'auto'; } };
+  b.onpointerup = () => { sx = null; if (!moved) $('info').classList.add('on'); };
+})();
+$('closeInfo').onclick = () => $('info').classList.remove('on');
+
+// start when the panel is ready
+frame.addEventListener('load', function first(){
+  frame.removeEventListener('load', first);
+  W = frame.contentWindow; freshHouse(); hideSplash();
+  setTimeout(() => go(0), 500);
+});
+</script>
+</body>
+</html>
