@@ -1,0 +1,14 @@
+{
+  "name": "EPIC HOME Server",
+  "short_name": "EPIC Box",
+  "description": "The box behind EPIC HOME: Sonos rooms, local and NAS music, scenes and fix-it. Design by Ovi Demetrian.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05070f",
+  "theme_color": "#0a0f24",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
