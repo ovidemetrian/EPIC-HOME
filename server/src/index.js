@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { House } from './sonos.js';
 import { Library } from './library.js';
 import { DEFAULT_SCENES, runScene, doctor, learnHouse, trackForSonos } from './scenes.js';
+import { HomeAssistant, DEFAULT_HA_SCENES, runHaScene } from './ha.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG = process.env.EPIC_CONFIG || path.join(ROOT, 'config.json');
@@ -28,6 +29,13 @@ const lanIp = config.publicHost || Object.values(os.networkInterfaces()).flat().
 const baseUrl = `http://${lanIp}:${port}`; // what the speakers use to pull music from this box
 
 const house = new House({ seeds: config.sonosHosts || [], iface: config.networkInterface || undefined, log });
+const ha = new HomeAssistant({ ...(config.homeAssistant || {}), log });
+const haScenes = () => {
+  const out = { ...DEFAULT_HA_SCENES, ...(config.haScenes || {}) };
+  const night = config.homeAssistant?.nightTemperature;
+  if (night && out.goodnight === DEFAULT_HA_SCENES.goodnight) out.goodnight = out.goodnight.map(a => a.service === 'climate.set_temperature' ? { ...a, data: { temperature: night } } : a);
+  return out;
+};
 const library = new Library({ folders: config.musicFolders || [], cacheFile: path.join(DATA, 'library.json'), log });
 const recent = []; const note = s => { recent.unshift({ t: new Date().toISOString(), s }); recent.length = Math.min(recent.length, 100); log(s); };
 
@@ -148,14 +156,56 @@ on('GET', '/api/library/search', ({ query }) => library.search(query.get('q')).m
 const pub = t => ({ id: t.id, title: t.title, artist: t.artist, album: t.album, track: t.track, duration: t.duration, art: t.hasArt ? `/art/${t.id}` : null, url: `/media/${t.id}` });
 
 // ---------- API: scenes, fix-it, installer ----------
+// A scene is sound (the speakers, straight from the box) plus lights, locks and climate (through Home Assistant).
 on('POST', '/api/scene/:id', async ({ params, body }) => {
-  const r = await runScene({ house, library, baseUrl, scene: scenes()[params.id], id: params.id, room: body.room, log: note });
-  return r;
+  const scene = scenes()[params.id];
+  if (!scene) throw new Error(`No scene called "${params.id}".`);
+  const done = [], warnings = [];
+  try { done.push(...(await runScene({ house, library, baseUrl, scene, id: params.id, room: body.room, log: note })).done); }
+  catch (e) { if (!ha.configured) throw e; warnings.push(`Sound: ${e.message}`); }
+  const h = await runHaScene({ ha, actions: haScenes()[params.id], room: body.room, log: note });
+  done.push(...h.done); warnings.push(...h.warnings);
+  if (!done.length && warnings.length) throw new Error(warnings.join(' '));
+  warnings.forEach(w => note(`Warning: ${w}`));
+  return { scene: scene.label, done, warnings };
 });
-on('GET', '/api/doctor', () => doctor({ house, library, config, log: note }));
-on('POST', '/api/doctor/repair', async () => { const r = await doctor({ house, library, config, repair: true, log: note }); r.fixed.forEach(note); return r; });
+async function fullDoctor(repair) {
+  const r = await doctor({ house, library, config, repair, log: note });
+  if (ha.configured) {
+    try {
+      const s = await ha.summary();
+      s.unavailable.forEach(n => r.issues.push({ kind: 'ha-offline', text: `${n} is not answering Home Assistant (power, battery or radio range).`, repairable: false }));
+    } catch (e) { r.issues.push({ kind: 'ha', text: `Home Assistant is not reachable: ${e.message}`, repairable: false }); }
+    r.ok = r.issues.length === 0;
+  }
+  return r;
+}
+on('GET', '/api/doctor', () => fullDoctor(false));
+on('POST', '/api/doctor/repair', async () => { const r = await fullDoctor(true); r.fixed.forEach(note); return r; });
+
+// ---------- API: Home Assistant ----------
+on('GET', '/api/ha', async () => {
+  if (!ha.configured) return { configured: false, url: config.homeAssistant?.url || '' };
+  try { return { configured: true, connected: true, url: ha.url, ...(await ha.summary()) }; }
+  catch (e) { return { configured: true, connected: false, url: ha.url, error: e.message }; }
+});
+on('POST', '/api/config/ha', async ({ body }) => {
+  const url = String(body.url || '').trim(), token = String(body.token || '').trim() || config.homeAssistant?.token || '';
+  const test = new HomeAssistant({ url, token });
+  await test.ping();   // only save what actually works
+  config.homeAssistant = { ...(config.homeAssistant || {}), url, token };
+  ha.url = test.url; ha.token = token; await saveConfig();
+  note(`Home Assistant connected at ${ha.url}`);
+  return { configured: true, connected: true, url: ha.url, ...(await ha.summary()) };
+});
+on('POST', '/api/ha/service', async ({ body }) => {
+  const [domain, service] = String(body.service || '').split('.');
+  if (!domain || !service) throw new Error('service must look like light.turn_on');
+  await ha.service(domain, service, { ...(body.data || {}), ...(body.entity_id ? { entity_id: body.entity_id } : {}) });
+  note(`Home Assistant: ${body.service}${body.entity_id ? ` → ${[].concat(body.entity_id).join(', ')}` : ''}`);
+});
 on('POST', '/api/setup/learn', async () => { const r = await learnHouse({ house, config }); await saveConfig(); note(`Installer: learned ${r.rooms.length} rooms, ${r.zones.length} zones`); return r; });
-on('GET', '/api/config', () => ({ ...config, token: config.token ? '••••' : '' }));
+on('GET', '/api/config', () => ({ ...config, token: config.token ? '••••' : '', homeAssistant: config.homeAssistant ? { ...config.homeAssistant, token: config.homeAssistant.token ? '••••' : '' } : undefined }));
 on('POST', '/api/config/folders', async ({ body }) => {
   if (!Array.isArray(body.folders)) throw new Error('folders must be a list');
   config.musicFolders = library.folders = body.folders.map(String); await saveConfig(); return library.scan();
@@ -173,5 +223,5 @@ server.listen(port, async () => {
 setInterval(() => library.scan().catch(() => {}), (config.rescanMinutes || 30) * 60_000);
 // The client never calls: check the house every few minutes and regroup split zones on its own.
 if (config.autoRepair !== false) setInterval(async () => {
-  try { const r = await doctor({ house, library, config, repair: true, log }); r.fixed.forEach(f => note(`Auto-repair: ${f}`)); } catch {}
+  try { const r = await fullDoctor(true); r.fixed.forEach(f => note(`Auto-repair: ${f}`)); } catch {}
 }, (config.doctorMinutes || 5) * 60_000);
