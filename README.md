@@ -21,3 +21,6 @@ One panel for the whole house: sound, lights, security, climate and routines. Bu
 © 2026 Ovi Demetrian / Media Content Delivery, LLC. Not affiliated with Sonos, Inc., Lutron, Signify or any brand shown.
 
 Design by Ovi Demetrian · Built with Claude
+
+## License
+© 2026 Ovidiu Demetrian (Ovi) / Media Content Delivery LLC. All rights reserved. See [LICENSE](LICENSE). No reuse, redistribution or AI training without written permission.
