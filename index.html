@@ -1,5 +1,6 @@
 <!doctype html>
 <!--
+  EPIC HOME v1.13 (SERVER in Settings: the EPIC BOX, media server for music and movies and house server that runs the house without the internet; EPIC BOX Movies on SOURCE; an internet-off test)
   EPIC HOME v1.12 (‹ BACK goes one step back on every layer and on SOURCE, EPIC RADIO and MY PHONE; a small line says where you are, like HOME › SECURITY)
   EPIC HOME v1.11.1 (Home: the room buttons spread a little apart and fill the page to 6 px above the bottom edge)
   EPIC HOME v1.11 (MAKE IT WAVE inside ON MY PHONE: music previews dance on Make It Wave's own picture, a look key for SIMPLE WAVES, COMPLEX WAVES, BARS and RING, and the waves go to a TV room with the music; MAKE IT WAVE ↗ opens the full app to make the video)
@@ -2107,6 +2108,23 @@ body{ gap:24px; }
 .nv-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .nv-row > h1{ min-width:0; }
 .nv-row .nv-back{ flex:0 0 auto; }
+
+/* EPIC HOME v1.13: SERVER tab, the EPIC BOX: media server and house server, local-first */
+.stabs{ grid-template-columns:1fr 1.35fr 1fr 1fr !important; }
+.stab{ font-size:10.5px !important; letter-spacing:.04em !important; }
+.bx-card{ border-radius:16px; padding:12px 14px; border:1px solid rgba(46,197,160,.45);
+  background:linear-gradient(160deg, rgba(46,197,160,.18), rgba(13,42,120,.25)); box-shadow:inset 0 1px 0 rgba(255,255,255,.12); }
+.bx-top{ display:flex; align-items:center; justify-content:space-between; }
+.bx-top b{ font:900 18px var(--font); letter-spacing:.16em; }
+.bx-pill{ font:900 10px var(--font); letter-spacing:.14em; padding:5px 9px; border-radius:9px; background:#2ec5a0; color:#04221a; }
+.bx-pill.local{ background:#f4b322; color:#2a1a00; }
+.bx-lead{ margin:6px 0 10px; font-size:12.5px; line-height:1.35; color:rgba(255,255,255,.85); }
+.bx-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.bx-stats div{ border-radius:12px; padding:8px 6px; text-align:center; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.12); }
+.bx-stats b{ display:block; font:900 18px var(--font); }
+.bx-stats span{ font:800 9px var(--font); letter-spacing:.16em; color:rgba(255,255,255,.6); }
+#bxTest[aria-pressed="true"]{ background:#74091c; border-color:#ff5a6e; color:#fff; }
+.hm-off{ display:inline-block; margin-left:8px; padding:3px 7px; border-radius:7px; font:900 9px var(--font); letter-spacing:.14em; background:#f4b322; color:#2a1a00; vertical-align:2px; }
 </style>
 <link rel="stylesheet" href="theme.css"><!-- theme layer: colours live in theme.css so they can change without re-uploading this file -->
 </head>
@@ -2316,6 +2334,7 @@ body{ gap:24px; }
         <button class="stab" role="tab" data-sec="rooms" aria-selected="true">ROOMS</button>
         <button class="stab" role="tab" data-sec="home" aria-selected="false">ALARM · LIGHTS</button>
         <button class="stab" role="tab" data-sec="house" aria-selected="false">HOUSE</button>
+        <button class="stab" role="tab" data-sec="box" aria-selected="false">SERVER</button>
       </div>
       <div class="ssec" data-sec="rooms">
         <div id="nameFields"></div>
@@ -2355,7 +2374,30 @@ body{ gap:24px; }
           <div class="presets"><button class="pbtn" id="demoBtn">Saturday demo</button><button class="pbtn" id="instBtn">Installer view</button></div>
         </div>
         <p class="fine credlinks"><a href="https://www.mediacontentdelivery.com" target="_blank" rel="noopener">MEDIA CONTENT DELIVERY</a> · <a href="https://smarthomesbyovi.com" target="_blank" rel="noopener">SMART HOMES BY OVI</a> · <a href="https://github.com/ovidemetrian" target="_blank" rel="noopener">GITHUB</a></p>
-        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.12</p>
+        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.13</p>
+      </div>
+      <div class="ssec" data-sec="box" hidden>
+        <div class="bx-card" id="bxCard">
+          <div class="bx-top"><b>EPIC BOX</b><span class="bx-pill" id="bxPill">ONLINE</span></div>
+          <p class="bx-lead">The house server: it holds the music and the movies, and it runs the house, right here in the house.</p>
+          <div class="bx-stats">
+            <div><b id="bxMusic">2,418</b><span>SONGS</span></div>
+            <div><b id="bxMovies">312</b><span>MOVIES</span></div>
+            <div><b id="bxDev">0</b><span>DEVICES</span></div>
+          </div>
+        </div>
+        <div class="sgroup">
+          <h3>Media server</h3>
+          <p class="fine" style="margin:0 0 6px">Where the library lives. Pick every place that is connected.</p>
+          <div class="brandchips" id="bxStores"></div>
+        </div>
+        <div class="sgroup">
+          <h3>House server</h3>
+          <div class="field" style="--c:#2ec5a0"><label><input type="checkbox" id="bxLocal"> Run the house without the internet</label></div>
+          <p class="fine" id="bxLocalNote" style="margin:6px 0 0"></p>
+          <div class="presets" style="margin-top:8px"><button class="pbtn" id="bxTest" aria-pressed="false">Test: internet off</button></div>
+        </div>
+        <p class="fine">Engine: Home Assistant, local. One box serves every brand in the house. Simulated until the EPIC BOX is connected.</p>
       </div>
       <div class="row">
         <button id="sCancel">Cancel</button>
@@ -2578,7 +2620,8 @@ const SOURCES = {
   fav:       { label:'Favorites', tracks:['Sunday Morning Mix','Dinner for Two','Late Night Standards'] },
   playlists: { label:'Playlists', tracks:['Möbius Bar Sessions','Desert Drive','Pam-Pam Classics'] },
   radio:     { label:'Epic Radio', tracks:['Desert Jazz FM','Morning News Hour','Classic Soul 24/7','Lo-Fi Lounge','Classical Morning','Desert Blues','Country Roads','Hip-Hop Classics','Ambient Sleep','Latin Heat','Indie Mix','Reggae Sunsplash','Blues Highway','Electronic Drift','80s Hits'] },
-  library:   { label:'Music Library', tracks:['Vinyl Rips, Vol. 3','1995 Studio Masters','Home Recordings'] },
+  library:   { label:'EPIC BOX Library', tracks:['Vinyl Rips, Vol. 3','1995 Studio Masters','Home Recordings'] },
+  movies:    { label:'EPIC BOX Movies', tracks:['Movie night pick','Family favourites','Concert films'] },
   tv:        { label:'TV Audio', tracks:['TV sound'] },
   podcasts:  { label:'Podcasts', tracks:['Episode 12: Listening Rooms','Episode 13: The Final Ten Feet'] },
   linein:    { label:'Turntable', tracks:['Turntable'] },
@@ -2603,7 +2646,7 @@ const SOURCES = {
   cd:        { label:'CD Player',     tracks:['Disc 1'] }
 };
 const SRC_STREAM = ['spotify','applemusic','ytmusic','amazon','tidal','qobuz','pandora','deezer','siriusxm','iheart','tunein','soundcloud'];
-const SRC_INPUT  = ['linein','cd','tvin','bt','airplay'];
+const SRC_INPUT  = ['movies','linein','cd','tvin','bt','airplay'];
 const SRC_PAGE   = [...SRC_STREAM, ...SRC_INPUT];
 const SCENES = {
   morning:   { label:'Morning',   light:70,  shades:'open',   src:'radio',     track:1, vol:20 },
@@ -2977,13 +3020,13 @@ window.addEventListener('resize', () => fitRoomName());
 
 /* v2.5 SOURCE screen */
 const SRC_MONO = { spotify:'Sp', applemusic:'AM', ytmusic:'YT', amazon:'Am', tidal:'Ti', qobuz:'Qo', pandora:'Pa', deezer:'De',
-  siriusxm:'XM', iheart:'iH', tunein:'Tu', soundcloud:'SC', cd:'CD', bt:'BT', airplay:'AP' };
-const SRC_NOTE = { linein:'Line-in', cd:'Line-in 2', tvin:'HDMI', bt:'Pair a device', airplay:'From Apple devices' };
+  siriusxm:'XM', iheart:'iH', tunein:'Tu', soundcloud:'SC', cd:'CD', bt:'BT', airplay:'AP', movies:'MV' };
+const SRC_NOTE = { linein:'Line-in', cd:'Line-in 2', tvin:'HDMI', bt:'Pair a device', airplay:'From Apple devices', movies:'From the EPIC BOX' };
 function srcCard(id){
   const L = lead(cur), on = L.source === id && L.playing, paused = L.source === id && !L.playing;
-  const off = id === 'tvin' && !tvOK(cur);
+  const off = ((id === 'tvin' || id === 'movies') && !tvOK(cur)) || (BOX_OFFLINE() && SRC_STREAM.includes(id));
   const mono = id === 'linein' ? ICON.linein : id === "tvin" ? ICON.tv : SRC_MONO[id];
-  const sub = on ? 'Playing' : paused ? 'Paused' : off ? 'No TV here' : (SRC_NOTE[id] || '');
+  const sub = on ? 'Playing' : paused ? 'Paused' : off ? (SRC_STREAM.includes(id) ? 'Needs the internet' : 'No TV here') : (SRC_NOTE[id] || '');
   return `<li><button class="sp-card${on ? ' on' : ''}${off ? ' off' : ''}" data-src="${id}" aria-pressed="${on}"
     aria-label="${esc(SOURCES[id].label)}${on ? ', playing in ' + esc(disp(cur)) : ''}${off ? ', no TV in this room' : ''}">
     <span class="sp-mono" aria-hidden="true">${mono}</span><span class="sp-txt"><b>${esc(SOURCES[id].label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span></button></li>`;
@@ -3008,7 +3051,8 @@ $('spBack').addEventListener('click', () => { closeSourcePage(); buzz(); });
 $('srcPage').addEventListener('click', e => {
   const c = e.target.closest('[data-src]'); if (!c) return;
   const id = c.dataset.src;
-  if (id === 'tvin' && !tvOK(cur)){ toast(`No TV in ${names[cur]}. Tick TV for this room in Settings.`); return; }
+  if ((id === 'tvin' || id === 'movies') && !tvOK(cur)){ toast(`No TV in ${names[cur]}. Tick TV for this room in Settings.`); return; }
+  if (BOX_OFFLINE() && SRC_STREAM.includes(id)){ toast(`No internet: ${SOURCES[id].label} waits. The EPIC BOX library still plays.`); return; }
   const L = lead(cur);
   if (L.source === id && !L.playing){ L.playing = true; log(`Resume ${SOURCES[id].label} in ${listNames(members(cur))}`); buzz(); }
   else if (!(L.source === id && L.playing)){ Object.assign(L, { source:id, track:0, playing:true }); log(`Play ${SOURCES[id].label} in ${listNames(members(cur))}`); buzz(); }
@@ -3395,6 +3439,7 @@ function goRoom(i){ cur = i; log(`Room: ${names[i]}`); buzz(); render(); }
 
 function tvOK(i){ return members(i).some(k => hasTV[k]); }
 function pickSource(id){
+  if (BOX_OFFLINE() && ['radio','podcasts','fav','playlists'].includes(id)){ toast(`No internet: ${SOURCES[id].label} waits. The EPIC BOX library and movies still play.`); return false; }
   if (id === 'tv' && !tvOK(cur)){ toast(`No TV in ${names[cur]}. Tick TV for this room in Settings.`); return false; }
   const L = lead(cur);
   if (L.source === id && L.playing){ toast(`${SOURCES[id].label} is already playing`); return; }
@@ -4618,6 +4663,44 @@ function restoreLive(){
 }
 
 
+
+/* ============ EPIC HOME v1.13: EPIC BOX, the house server ============
+   One box in the house: the media server (music and movies from its own drive and the NAS) and the house server
+   (Home Assistant, local) that keeps lights, locks, climate and music running with no internet. Simulated. */
+const BOX_STORES = ['Hard drive','NAS','USB drive','Phone'];
+const BOX = { local:true, net:true, stores:['Hard drive','NAS'] };
+try { const b = JSON.parse(localStorage.getItem('epicHomeBox') || 'null'); if (b) Object.assign(BOX, b); } catch(e) {}
+BOX.net = true;   /* the internet test never survives a restart */
+const saveBox = () => { try { localStorage.setItem('epicHomeBox', JSON.stringify({ local:BOX.local, stores:BOX.stores })); } catch(e) {} };
+function BOX_OFFLINE(){ return !BOX.net; }
+function boxDevices(){ return N() + (lighting ? lightBrands.length * 6 : 0) + 4 /* cameras */ + 3 /* locks */ + N() /* climate sensors */ + 1 /* the box */; }
+function renderBox(){
+  const off = BOX_OFFLINE(), pill = $('bxPill');
+  pill.textContent = off ? (BOX.local ? 'NO INTERNET · RUNNING LOCAL' : 'NO INTERNET') : 'ONLINE';
+  pill.classList.toggle('local', off);
+  const n = BOX.stores.length;
+  $('bxMusic').textContent = n ? (n * 1209).toLocaleString() : '0';
+  $('bxMovies').textContent = n ? String(n * 156) : '0';
+  $('bxDev').textContent = boxDevices();
+  $('bxStores').innerHTML = BOX_STORES.map(b => `<label><input type="checkbox" value="${b}" ${BOX.stores.includes(b) ? 'checked' : ''}>${b}</label>`).join('');
+  $('bxLocal').checked = BOX.local;
+  $('bxLocalNote').textContent = BOX.local
+    ? 'If the internet goes down, lights, locks, climate, cameras, scenes and the EPIC BOX music and movies keep working. Only streaming services and internet radio wait.'
+    : 'Off: the house depends on the cloud. If the internet goes down, most controls stop.';
+  const t = $('bxTest'); t.setAttribute('aria-pressed', off); t.textContent = off ? 'Bring the internet back' : 'Test: internet off';
+}
+$('bxStores').addEventListener('change', () => {
+  BOX.stores = [...$('bxStores').querySelectorAll('input:checked')].map(c => c.value); saveBox(); renderBox(); buzz();
+});
+$('bxLocal').addEventListener('change', () => { BOX.local = $('bxLocal').checked; saveBox(); renderBox(); log(`EPIC BOX: run without the internet ${BOX.local ? 'on' : 'off'}`); buzz(); });
+$('bxTest').addEventListener('click', () => {
+  BOX.net = !BOX.net; renderBox(); renderHome(); buzz();
+  log(BOX.net ? 'EPIC BOX: internet back (simulated)' : 'EPIC BOX: internet off test (simulated)');
+  toast(BOX.net ? 'Internet back. Streaming is ready again.'
+       : BOX.local ? 'Internet off. The house keeps running from the EPIC BOX: lights, locks, climate, library and movies.' : 'Internet off. Without local mode, the house waits for the cloud.');
+});
+document.querySelectorAll('.stab[data-sec="box"]').forEach(t => t.addEventListener('click', renderBox));
+{ const _rh = renderHome; renderHome = function(){ _rh(); const h = $('hmHead'); if (h && BOX_OFFLINE()) h.insertAdjacentHTML('beforeend', '<span class="hm-off">LOCAL</span>'); }; }
 /* ============ EPIC HOME v1.12: ‹ BACK, one step at a time, and where you are ============
    Every move between Home, the panel (MUSIC · PLAYING NOW · SCENES), the layers and the full pages is remembered.
    ‹ BACK returns to the screen before, exactly as it was. Fixed buttons, no swiping. */
