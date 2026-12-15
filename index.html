@@ -1,5 +1,6 @@
 <!doctype html>
 <!--
+  EPIC HOME v1.11.1 (Home: the room buttons spread a little apart and fill the page to 6 px above the bottom edge)
   EPIC HOME v1.11 (MAKE IT WAVE inside ON MY PHONE: music previews dance on Make It Wave's own picture, a look key for SIMPLE WAVES, COMPLEX WAVES, BARS and RING, and the waves go to a TV room with the music; MAKE IT WAVE ↗ opens the full app to make the video)
   EPIC HOME v1.10 (ON MY PHONE: a local player behind the MY PHONE tile; open music and videos from the phone, check them on the phone, then send one to any room or its TV; files never leave the phone)
   EPIC HOME v1.9.7 (Sonos out of the base: EPIC RADIO, EPIC Amp, EPIC Positioning, EPIC Headphones, plain speaker names; Sonos stays as one music brand in EPIC CARE)
@@ -2083,6 +2084,10 @@ body{ gap:24px; }
 .ph-look{ background:linear-gradient(180deg,#a3101f,#74091c); }
 .ph-look svg{ width:26px; height:26px; }
 .ph-look .lk{ position:absolute; }
+
+/* EPIC HOME v1.11.1: Home fills the screen. The room buttons spread a little apart and run down to 6 px above the frame's bottom edge */
+.frame .home{ padding-bottom:6px !important; }
+.frame .home .hm-list{ flex:1 1 auto !important; min-height:0; padding-bottom:0 !important; margin-bottom:0 !important; row-gap:9px !important; gap:9px !important; }
 </style>
 <link rel="stylesheet" href="theme.css"><!-- theme layer: colours live in theme.css so they can change without re-uploading this file -->
 </head>
@@ -2331,7 +2336,7 @@ body{ gap:24px; }
           <div class="presets"><button class="pbtn" id="demoBtn">Saturday demo</button><button class="pbtn" id="instBtn">Installer view</button></div>
         </div>
         <p class="fine credlinks"><a href="https://www.mediacontentdelivery.com" target="_blank" rel="noopener">MEDIA CONTENT DELIVERY</a> · <a href="https://smarthomesbyovi.com" target="_blank" rel="noopener">SMART HOMES BY OVI</a> · <a href="https://github.com/ovidemetrian" target="_blank" rel="noopener">GITHUB</a></p>
-        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.11</p>
+        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.11.1</p>
       </div>
       <div class="row">
         <button id="sCancel">Cancel</button>
@@ -3203,7 +3208,9 @@ function sizeHome(){
   const L = $('hmList'); if (!L || !$('home').classList.contains('open')) return;
   const gap = parseFloat(getComputedStyle(L).rowGap) || 7;
   const cs = getComputedStyle(L), inner = L.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  const n = ALL().length, h = Math.max(44, Math.min(86, Math.floor((inner - gap * (n - 1) - 10) / n)));   /* v2.7: every room on the page */
+  const n = ALL().length, g = Math.max(5, Math.min(10, Math.floor((inner - n * 40) / Math.max(1, n - 1))));   /* v1.11.1: as much air between rooms as the screen allows, 5 to 10 px */
+  L.style.setProperty('row-gap', g + 'px', 'important'); L.style.setProperty('gap', g + 'px', 'important');
+  const h = Math.max(36, Math.min(86, Math.floor((inner - g * (n - 1)) / n)));   /* v2.7: every room on the page */
   L.style.setProperty('--row', h + 'px');
 }
 window.addEventListener('resize', sizeHome);
