@@ -1,5 +1,6 @@
 <!doctype html>
 <!--
+  EPIC HOME v1.9.7 (Sonos out of the base: EPIC RADIO, EPIC Amp, EPIC Positioning, EPIC Headphones, plain speaker names; Sonos stays as one music brand in EPIC CARE)
   EPIC HOME v1.9.6 (opens straight to Home, no Sonos speaker setup first; HUSH no longer slides under WHAT'S PLAYING NOW on phones with a status-bar inset)
   EPIC HOME v1.9.5 (final check: Home fits eleven rooms on short phones with no scrolling; group page keeps names readable on short phones)
   EPIC HOME v1.9.4 (group page fits eleven rooms in two columns; layer bar hidden on full pages)
@@ -657,7 +658,7 @@ input[type=range]{ flex:1; accent-color:var(--rc,#ffc400); height:28px; }
 @media (max-height:700px){ .activity .a1 b{ font-size:19px; } }
 @media (max-width:390px){ .activity .a1 b{ font-size:17px !important; } .activity .a1 em{ font-size:15px; } .roombar{ gap:4px; } }
 .activity .a1 b{ color:#fff; }
-/* === v2.0: Amp Multi zones, portable surround, listeners, installer view, Saturday demo === */
+/* === v2.0: EPIC Amp zones, portable surround, listeners, installer view, Saturday demo === */
 body{ gap:24px; }
 .frame{ flex:0 1 420px; }
 .rpage > *{ flex-shrink:0; }
@@ -2134,12 +2135,12 @@ body{ gap:24px; }
   </section>
 
   <!-- v2.6 SONOS RADIO HD: very dark grey, square station tiles -->
-  <section class="srcp rdp" id="radioPage" aria-label="Sonos Radio HD stations" aria-hidden="true">
+  <section class="srcp rdp" id="radioPage" aria-label="Epic Radio stations" aria-hidden="true">
     <header class="sp-top">
       <button class="sp-back" id="rdBack" aria-label="Back to the panel" hidden><span aria-hidden="true">‹</span> BACK</button>
       <div class="sp-to"><span>Playing to</span><b><i class="sp-dot"></i><em id="rdRoomName">Living Room</em></b></div>
     </header>
-    <h1 class="rd-h" aria-label="Sonos Radio HD"><span>RADIO HD</span></h1>
+    <h1 class="rd-h" aria-label="Epic Radio"><span>EPIC RADIO</span></h1>
     <div class="sp-scroll" id="rdScroll">
       <h2 class="sp-sec">Stations</h2>
       <ul class="rd-grid" id="rdGrid"></ul>
@@ -2223,14 +2224,14 @@ body{ gap:24px; }
         </div>
         <div class="sgroup">
           <h3>Sample house</h3>
-          <div class="presets"><button class="pbtn" id="h4">4 rooms</button><button class="pbtn" id="h6">6 rooms</button><button class="pbtn" id="hAmp">Amp Multi</button></div>
+          <div class="presets"><button class="pbtn" id="h4">4 rooms</button><button class="pbtn" id="h6">6 rooms</button><button class="pbtn" id="hAmp">EPIC Amp</button></div>
         </div>
         <div class="sgroup">
-          <h3>Amp Multi demo</h3>
+          <h3>EPIC Amp demo</h3>
           <div class="presets"><button class="pbtn" id="demoBtn">Saturday demo</button><button class="pbtn" id="instBtn">Installer view</button></div>
         </div>
         <p class="fine credlinks"><a href="https://www.mediacontentdelivery.com" target="_blank" rel="noopener">MEDIA CONTENT DELIVERY</a> · <a href="https://smarthomesbyovi.com" target="_blank" rel="noopener">SMART HOMES BY OVI</a> · <a href="https://github.com/ovidemetrian" target="_blank" rel="noopener">GITHUB</a></p>
-        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.9.6</p>
+        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.9.7</p>
       </div>
       <div class="row">
         <button id="sCancel">Cancel</button>
@@ -2261,7 +2262,7 @@ body{ gap:24px; }
       <ul class="inst" id="instList"></ul>
       <div class="layers">
         <div><b>Output</b>A physical speaker circuit. The installer owns it.</div>
-        <div><b>Sonos zone</b>Outputs that always act together. The installer owns it.</div>
+        <div><b>Speaker zone</b>Outputs that always act together. The installer owns it.</div>
         <div><b>Home area</b>The name and colour the family sees. It maps to a zone.</div>
         <div><b>Group</b>Areas playing together tonight. The family owns it.</div>
       </div>
@@ -2431,17 +2432,17 @@ const ICON = {
 
 /* ============ ROOMS (every colour is a room) ============ */
 const PALETTE = [
-  { a:'#5e0712', b:'#1c0105', ta:'#b0232f', tb:'#650c16', c:'#c4122b', def:'Living Room', tv:true,  dev:['Arc Ultra','Sub 4'] },
-  { a:'#a8900e', b:'#544702', ta:'#857008', tb:'#4a3d00', c:'#ffe14a', def:'Kitchen',     tv:false, dev:['Era 100'] },
-  { a:'#06124a', b:'#01020c', ta:'#2346b0', tb:'#0f2366', c:'#6f98ff', def:'Master Bedroom',     tv:true,  dev:['Beam','Era 100'] },
-  { a:'#4a5e10', b:'#161c03', ta:'#7a9a18', tb:'#3d4e0a', c:'#bde04a', def:'Patio',       tv:false, dev:['Move 2'] },
-  { a:'#221c30', b:'#0b0910', ta:'#3c3352', tb:'#1e1a2a', c:'#4f4566', def:'Office',      tv:false, dev:['Era 300'] },
-  { a:'#6a0c45', b:'#1f0213', ta:'#b02a7a', tb:'#5e1040', c:'#ff5fb4', def:'Kids Bedroom', tv:false, dev:['Era 100'] },
-  { a:'#2e2218', b:'#0e0a07', ta:'#4a3a2c', tb:'#261c14', c:'#6e5644', def:'Dining Room', tv:true,  dev:['Ray'] },
-  { a:'#0b5a6a', b:'#021c22', ta:'#1aa8c2', tb:'#0a4f5e', c:'#6ef0ff', def:'Pool',        tv:false, dev:['Move 2'] },
-  { a:'#7a3606', b:'#260f01', ta:'#c25a0c', tb:'#6e2e05', c:'#ff7a12', def:'Guest House', tv:true,  dev:['Ray'] },
-  { a:'#0d4416', b:'#031207', ta:'#1c7a2a', tb:'#0c3a14', c:'#1e8a2e', def:'Garden',      tv:false, dev:['Move 2'] },
-  { a:'#4a1028', b:'#16040b', ta:'#7a2246', tb:'#3e0f22', c:'#9a3060', def:'Theater Room', tv:true,  dev:['Arc Ultra','Sub 4'] }
+  { a:'#5e0712', b:'#1c0105', ta:'#b0232f', tb:'#650c16', c:'#c4122b', def:'Living Room', tv:true,  dev:['Soundbar','Subwoofer'] },
+  { a:'#a8900e', b:'#544702', ta:'#857008', tb:'#4a3d00', c:'#ffe14a', def:'Kitchen',     tv:false, dev:['Speaker'] },
+  { a:'#06124a', b:'#01020c', ta:'#2346b0', tb:'#0f2366', c:'#6f98ff', def:'Master Bedroom',     tv:true,  dev:['Soundbar','Speaker'] },
+  { a:'#4a5e10', b:'#161c03', ta:'#7a9a18', tb:'#3d4e0a', c:'#bde04a', def:'Patio',       tv:false, dev:['Portable speaker'] },
+  { a:'#221c30', b:'#0b0910', ta:'#3c3352', tb:'#1e1a2a', c:'#4f4566', def:'Office',      tv:false, dev:['Speaker'] },
+  { a:'#6a0c45', b:'#1f0213', ta:'#b02a7a', tb:'#5e1040', c:'#ff5fb4', def:'Kids Bedroom', tv:false, dev:['Speaker'] },
+  { a:'#2e2218', b:'#0e0a07', ta:'#4a3a2c', tb:'#261c14', c:'#6e5644', def:'Dining Room', tv:true,  dev:['Compact soundbar'] },
+  { a:'#0b5a6a', b:'#021c22', ta:'#1aa8c2', tb:'#0a4f5e', c:'#6ef0ff', def:'Pool',        tv:false, dev:['Portable speaker'] },
+  { a:'#7a3606', b:'#260f01', ta:'#c25a0c', tb:'#6e2e05', c:'#ff7a12', def:'Guest House', tv:true,  dev:['Compact soundbar'] },
+  { a:'#0d4416', b:'#031207', ta:'#1c7a2a', tb:'#0c3a14', c:'#1e8a2e', def:'Garden',      tv:false, dev:['Portable speaker'] },
+  { a:'#4a1028', b:'#16040b', ta:'#7a2246', tb:'#3e0f22', c:'#9a3060', def:'Theater Room', tv:true,  dev:['Soundbar','Subwoofer'] }
 ];
 /* THE HOUSE: which palette colours are rooms, in order. Everything else counts rooms from here, never a fixed four. */
 let roomPal = [0,1,2,3,4,5,6,7,8,9,10];   /* EPIC HOME v1.9: default house is eleven rooms */
@@ -2452,7 +2453,7 @@ const pal = i => PALETTE[roomPal[i]];
 const SOURCES = {
   fav:       { label:'Favorites', tracks:['Sunday Morning Mix','Dinner for Two','Late Night Standards'] },
   playlists: { label:'Playlists', tracks:['Möbius Bar Sessions','Desert Drive','Pam-Pam Classics'] },
-  radio:     { label:'Sonos Radio HD', tracks:['Desert Jazz FM','Morning News Hour','Classic Soul 24/7','Lo-Fi Lounge','Classical Morning','Desert Blues','Country Roads','Hip-Hop Classics','Ambient Sleep','Latin Heat','Indie Mix','Reggae Sunsplash','Blues Highway','Electronic Drift','80s Hits'] },
+  radio:     { label:'Epic Radio', tracks:['Desert Jazz FM','Morning News Hour','Classic Soul 24/7','Lo-Fi Lounge','Classical Morning','Desert Blues','Country Roads','Hip-Hop Classics','Ambient Sleep','Latin Heat','Indie Mix','Reggae Sunsplash','Blues Highway','Electronic Drift','80s Hits'] },
   library:   { label:'Music Library', tracks:['Vinyl Rips, Vol. 3','1995 Studio Masters','Home Recordings'] },
   tv:        { label:'TV Audio', tracks:['TV sound'] },
   podcasts:  { label:'Podcasts', tracks:['Episode 12: Listening Rooms','Episode 13: The Final Ten Feet'] },
@@ -2495,7 +2496,7 @@ const SCENE_TILES = [
   ['settings','SETTINGS'],['square','BACK TO SQUARE ONE'],['group','GROUP']
 ];
 const TILES = [
-  ['fav','FAVORITES'],['playlists','PLAYLISTS'],['radio','SONOS RADIO HD'],
+  ['fav','FAVORITES'],['playlists','PLAYLISTS'],['radio','EPIC RADIO'],
   ['library','LIBRARY'],['rooms','ROOMS'],['tv','TV'],
   ['podcasts','PODCASTS'],['linein','SOURCE'],['phone','PHONE'],
   ['settings','SETTINGS'],['square','BACK TO SQUARE ONE'],['group','GROUP']
@@ -2525,7 +2526,7 @@ function saveHouse(){
 }
 
 let rooms, cur, logEntries = [], hush = null, lastResume = '';
-/* v2.0 house extras: Amp Multi zones, short strip labels, one portable, one listener */
+/* v2.0 house extras: EPIC Amp zones, short strip labels, one portable, one listener */
 let zones = [], shorts = [], portable = null, ace = null;
 const disp = i => (zones[i] && zones[i].covers) ? zones[i].covers.join(' + ') : names[i];
 function freshState(){
@@ -2564,11 +2565,11 @@ function buildGrid(el, tiles){
     const b = document.createElement('button');
     b.className = 'tile' + (id==='rooms'?' rooms':'') + (id==='square'?' square':'') + (id==='group'?' group':'');
     b.dataset.id = id;
-    b.innerHTML = (id==='rooms' ? '<i class="ri"></i>' : ICON[id]) + (id==='rooms' ? '<span class="rw">EPIC</span><span class="rl">ROOMS</span>' : id==='radio' ? '<span class="rh1">SONOS</span><span class="rh2">RADIO HD</span>' : `<span>${label}</span>`) +
+    b.innerHTML = (id==='rooms' ? '<i class="ri"></i>' : ICON[id]) + (id==='rooms' ? '<span class="rw">EPIC</span><span class="rl">ROOMS</span>' : id==='radio' ? '<span class="rh1">EPIC</span><span class="rh2">RADIO</span>' : `<span>${label}</span>`) +
                   
                   (id==='lights' || id==='shades' || id==='morning' ? '<span class="lvl"></span>' : '');
     if (id==='group') b.setAttribute('aria-label','Group rooms. Tap to choose which rooms play together.');
-    if (id==='radio') b.setAttribute('aria-label','Sonos Radio HD');
+    if (id==='radio') b.setAttribute('aria-label','Epic Radio');
     if (id==='rooms') b.setAttribute('aria-label','Epic Rooms. Tap to switch to the next room.');
     el.appendChild(b);
   });
@@ -2907,7 +2908,7 @@ function renderRadioPage(){
 function openRadioPage(){
   renderRadioPage(); $('rdScroll').scrollTop = 0;
   const s = $('radioPage'); s.classList.add('open'); s.setAttribute('aria-hidden','false'); $('frame').classList.add('rd-open');
-  log(`Sonos Radio HD screen (${names[cur]})`); buzz();
+  log(`Epic Radio screen (${names[cur]})`); buzz();
 }
 function closeRadioPage(){ const s = $('radioPage'); s.classList.remove('open'); s.setAttribute('aria-hidden','true'); $('frame').classList.remove('rd-open'); }
 $('rdBack').addEventListener('click', () => { closeRadioPage(); buzz(); });
@@ -2915,7 +2916,7 @@ $('radioPage').addEventListener('click', e => {
   const b = e.target.closest('[data-st]'); if (!b) return;
   const k = +b.dataset.st, L = lead(cur);
   Object.assign(L, { source:'radio', track:k, playing:true });
-  log(`Play ${SOURCES.radio.tracks[k]} (Sonos Radio HD) in ${listNames(members(cur))}`); buzz();
+  log(`Play ${SOURCES.radio.tracks[k]} (Epic Radio) in ${listNames(members(cur))}`); buzz();
   closeRadioPage(); render(); toast(`${SOURCES.radio.tracks[k]} in ${listNames(members(cur))}`);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('radioPage').classList.contains('open')) closeRadioPage(); });
@@ -3852,12 +3853,12 @@ $('icClose').addEventListener('click', () => $('icSheet').classList.remove('open
 
 /* ============ FIRST-RUN SETUP: name it, colour it, it joins the house ============ */
 const FOUND = [
-  { model:'Arc Ultra', kind:'Soundbar', tv:true },
-  { model:'Era 100',   kind:'Speaker',  tv:false },
-  { model:'Beam',      kind:'Soundbar', tv:true },
-  { model:'Move 2',    kind:'Portable, Wi-Fi and Bluetooth', tv:false, portable:true },
-  { model:'Era 300',   kind:'Speaker',  tv:false },
-  { model:'Ray',       kind:'Soundbar', tv:true }
+  { model:'Soundbar one', kind:'Soundbar', tv:true },
+  { model:'Speaker one', kind:'Speaker',  tv:false },
+  { model:'Soundbar two', kind:'Soundbar', tv:true },
+  { model:'Portable', kind:'Portable, Wi-Fi and Bluetooth', tv:false, portable:true },
+  { model:'Speaker two', kind:'Speaker',  tv:false },
+  { model:'Soundbar three', kind:'Soundbar', tv:true }
 ];
 const NAME_IDEAS = ['Living Room','Kitchen','Bedroom','Patio','Office','Dining Room','Den','Guest Room'];
 const OUTDOOR_IDEAS = ['Pool','Patio','Backyard','Garage','Poolside','Garden','Balcony','Living Room'];
@@ -3910,13 +3911,13 @@ function drawSetup(){
       <div class="su-list su-grid">${FOUND.map(f => `<div class="su-row">${ICON.speaker}<div><b>${f.model}</b><span>${f.kind.split(',')[0]}</span></div></div>`).join('')}</div>
       <button class="su-go" id="suNext">Set up the first speaker</button>
       <button class="su-alt" id="suSkip">Skip and use the sample house</button>
-      <button class="su-alt" id="suDemo">Or try the Amp Multi Saturday demo</button>`;
+      <button class="su-alt" id="suDemo">Or try the EPIC Amp Saturday demo</button>`;
   } else if (su.step === 'name'){
     h = `<div class="su-top"><span class="su-step">Speaker ${su.i+1} of ${n}: name the room</span>${suProg()}</div>
       <h2 class="su-h" id="suH" tabindex="-1">${F.portable ? 'Where does this one usually live?' : 'Where is this speaker?'}</h2>
       <div class="su-spk"><div class="su-ic" id="suIc">${ICON.speaker}</div><div><b>${F.model}</b><span>${F.kind}</span></div>
         <button class="su-chime" id="suChime">Play chime</button></div>
-      <p class="lead">${F.portable ? 'It travels, so name it for where it spends most of its time, like out by the pool. With Sonos 27, a matching pair near the Arc Ultra or Beam becomes rear surrounds for the TV. On Bluetooth it steps out of the house system; back on Wi-Fi, it rejoins with its colour.' : 'Not sure which one it is? Play a chime and listen for it.'}</p>
+      <p class="lead">${F.portable ? 'It travels, so name it for where it spends most of its time, like out by the pool. Carried next to a soundbar, it becomes a rear surround for the TV. On Bluetooth it steps out of the house system; back on Wi-Fi, it rejoins with its colour.' : 'Not sure which one it is? Play a chime and listen for it.'}</p>
       <div class="chips su-names">${(F.portable ? OUTDOOR_IDEAS : NAME_IDEAS).map(nm => {
         const used = usedNames.includes(nm.toLowerCase());
         return `<button class="chip${d.name === nm ? ' on' : ''}" data-n="${nm}" ${used ? 'aria-disabled="true"' : ''}>${nm}</button>`; }).join('')}</div>
@@ -3958,7 +3959,7 @@ function wireSetup(){
   if (su.step === 'welcome'){
     next.onclick = () => { su.step = 'name'; buzz(); drawSetup(); };
     $('suSkip').onclick = () => { log('Setup skipped'); closeSetup(); };
-    $('suDemo').onclick = () => { log('Setup skipped for the Amp Multi demo'); closeSetup(); startDemo(); };
+    $('suDemo').onclick = () => { log('Setup skipped for the EPIC Amp demo'); closeSetup(); startDemo(); };
   }
   if (su.step === 'name'){
     const inp = $('suName'), err = $('suErr');
@@ -4025,17 +4026,17 @@ function useAmpHouse(silent){
   names  = ['Kitchen','Great Room','Patio','Primary','Theater'];
   shorts = ['Kitchen','Great Rm','Patio','Primary','Theater'];
   hasTV  = [false,false,false,false,true];
-  devices = [['Amp Multi, zone A'],['Amp Multi, zone B'],['Amp Multi, zone C'],['Amp Multi, zone D'],['Beam Ultra','Sub 4']];
+  devices = [['EPIC Amp, zone A'],['EPIC Amp, zone B'],['EPIC Amp, zone C'],['EPIC Amp, zone D'],['Soundbar','Subwoofer']];
   zones = [
-    { label:'Amp Multi zone A. Kitchen and Dining are wired as one zone: one source, one volume. Splitting them is an installer change.', covers:['Kitchen','Dining'] },
-    { label:'Amp Multi zone B' }, { label:'Amp Multi zone C' }, { label:'Amp Multi zone D' }, null
+    { label:'EPIC Amp zone A. Kitchen and Dining are wired as one zone: one source, one volume. Splitting them is an installer change.', covers:['Kitchen','Dining'] },
+    { label:'EPIC Amp zone B' }, { label:'EPIC Amp zone C' }, { label:'EPIC Amp zone D' }, null
   ];
-  portable = { model:'Sonos Play', home:2, at:2 };
-  ace = { name:'Maya', model:'Sonos Ace Ultra', linked:false, room:null, title:'' };
+  portable = { model:'Portable speaker', home:2, at:2 };
+  ace = { name:'Maya', model:'EPIC Headphones', linked:false, room:null, title:'' };
   if (!(alarm.room < N())) alarm.room = 0;
   icTargets = ALL(); freshState(); hush = null; lastResume = ''; buildStrip(); fitRooms();
-  $('settings').classList.remove('open'); log('Sample house: Amp Multi, 5 rooms (not saved)');
-  if (!silent){ toast('Amp Multi sample house. Kitchen and Dining share one zone.'); buzz(); }
+  $('settings').classList.remove('open'); log('Sample house: EPIC Amp, 5 rooms (not saved)');
+  if (!silent){ toast('EPIC Amp sample house. Kitchen and Dining share one zone.'); buzz(); }
   render();
 }
 const tvRoom = () => hasTV.indexOf(true);
@@ -4046,7 +4047,7 @@ function carryPortable(){
   if (to < 0) return;
   portable.at = to;
   const role = to === portable.home ? 'speaker' : 'rear surround';
-  log(`Sonos Positioning (simulated): ${portable.model} moved to the ${disp(to)}, now a ${role}`);
+  log(`EPIC Positioning (simulated): ${portable.model} moved to the ${disp(to)}, now a ${role}`);
   toast(`${portable.model} is in the ${disp(to)} now, working as a ${role}.`);
   render();
 }
@@ -4071,8 +4072,8 @@ const OUTPUTS = [['1–2','Kitchen ceiling, left and right',0,'A'],['3','Dining 
 function openInstaller(){
   $('settings').classList.remove('open');
   const amp = zones.some(z => z);
-  $('instLead').textContent = amp ? 'Read-only. Wiring, zone assignment, ProTune and gain are set in the Sonos app. The panel shows them for handover and service. Sample values.'
-                                  : 'This house has no Amp Multi. Load the Amp Multi sample house in Settings to see its outputs.';
+  $('instLead').textContent = amp ? 'Read-only. Wiring, zone assignment and gain are set by the installer at the amp. The panel shows them for handover and service. Sample values.'
+                                  : 'This house has no EPIC Amp. Load the EPIC Amp sample house in Settings to see its outputs.';
   $('instList').innerHTML = amp ? OUTPUTS.map(([o,desc,r,z]) => `<li><b>Out ${o}</b><i style="--c:${pal(r).c}">Zone ${z}, ${esc(disp(r))}</i><span>${desc}</span></li>`).join('') : '';
   $('instSheet').classList.add('open'); log('Installer view opened');
 }
@@ -4201,7 +4202,7 @@ $('auList').addEventListener('click', e => {
 /* ============ EPIC HOME v1.0: EPIC CARE (install · control · update), simulated ============ */
 let careRemote = false, careState = null;
 function careSystems(){
-  const list = [{ name:'Sonos', role:'Music in ' + N() + ' rooms', ver:'17.2' }];
+  const list = [{ name:'Sonos', role:'Music brand, ' + N() + ' rooms', ver:'17.2' }];
   (lighting ? lightBrands : []).forEach(b => list.push({ name:b, role: b === 'Lutron' ? 'Lights and shades' : 'Lights', ver: b === 'Matter' ? '1.4' : '4.' + (b.length % 7) }));
   list.push({ name:'Network', role:'Wi-Fi and router', ver:'2.1' });
   list.push({ name:'EPIC HOME panel', role:'This app', ver:'1.0' });
@@ -4240,14 +4241,14 @@ $('hAmp').addEventListener('click', () => useAmpHouse());
 /* ============ v2.0: SATURDAY DEMO ============ */
 const K = 0, GR = 1, PA = 2, TH = 4;
 const DEMO = [
-  { time:'5:45 pm', title:'Quiet house', text:'One Amp Multi drives four zones. Kitchen and Dining are wired as one. A Beam Ultra and Sub 4 run the Theater, a Sonos Play lives on the Patio, and Maya has Sonos Ace Ultra. Every device here is simulated.' },
+  { time:'5:45 pm', title:'Quiet house', text:'One EPIC Amp drives four zones. Kitchen and Dining are wired as one. A soundbar and subwoofer run the Theater, a portable speaker lives on the Patio, and Maya has EPIC Headphones. Every device here is simulated.' },
   { time:'6:00 pm', title:'Dinner prep', text:'Dinner scene in the Kitchen. Dining plays too, because the installer made them one zone. The panel says Kitchen + Dining and never offers a Dining slider it cannot deliver.',
     run:() => { cur = K; applyScene('dinner'); } },
-  { time:'7:00 pm', title:'Guests arrive', text:'The Patio joins as a temporary group with its own volume, and the Sonos Play out there plays along. The installer\u2019s zones stay untouched.',
+  { time:'7:00 pm', title:'Guests arrive', text:'The Patio joins as a temporary group with its own volume, and the portable speaker out there plays along. The installer\u2019s zones stay untouched.',
     run:() => { joinGroup(PA, K); rooms[PA].vol = 42; log(`Add ${disp(PA)} to ${disp(K)}`); render(); } },
-  { time:'8:30 pm', title:'Movie night', text:'Someone carries the Sonos Play into the Theater. Sonos Positioning makes it a rear surround, and the panel moves it to the Theater\u2019s speaker list, so the Patio change is no mystery. Tap the room name to see it.',
+  { time:'8:30 pm', title:'Movie night', text:'Someone carries the portable speaker into the Theater. EPIC Positioning makes it a rear surround, and the panel moves it to the Theater\u2019s speaker list, so the Patio change is no mystery. Tap the room name to see it.',
     run:() => { cur = TH; pickSource('tv'); carryPortable(); } },
-  { time:'9:45 pm', title:'Maya\u2019s ears', text:'Maya pulls the dinner music into her Ace Ultra. She is a listener, not a room, and she shows up on the room page under Listeners.',
+  { time:'9:45 pm', title:'Maya\u2019s ears', text:'Maya pulls the dinner music into her headphones. She is a listener, not a room, and she shows up on the room page under Listeners.',
     run:() => { cur = K; linkAce(); } },
   { time:'10:30 pm', title:'Hush', text:'One press of HUSH silences every room. The TV mutes, because live TV cannot pause. Maya\u2019s headphones keep playing: silence covers rooms, not ears. The pilot has to test that rule with real families.',
     run:() => { cur = K; priorityOne(); } },
@@ -4293,7 +4294,7 @@ $('demoBtn').addEventListener('click', startDemo);
    2. history.state - survives a reload or Android discarding the tab, even where storage is blocked
    3. window.name   - the same, as a second net
    Saved: rooms (groups, source, track, play, volume, mute, lights, shades, scene, sleep), the room you're on,
-   the tab, HUSH and its RESUME list, the Amp Multi house, the listener and portable, and the command log. */
+   the tab, HUSH and its RESUME list, the EPIC Amp house, the listener and portable, and the command log. */
 const LIVE_KEY = 'epicHomeLive', LIVE_V = 1;
 let liveReady = false, liveTimer = null;
 function liveSnap(){
