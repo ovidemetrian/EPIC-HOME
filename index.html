@@ -1,5 +1,6 @@
 <!doctype html>
 <!--
+  EPIC HOME v1.9.6 (opens straight to Home, no Sonos speaker setup first; HUSH no longer slides under WHAT'S PLAYING NOW on phones with a status-bar inset)
   EPIC HOME v1.9.5 (final check: Home fits eleven rooms on short phones with no scrolling; group page keeps names readable on short phones)
   EPIC HOME v1.9.4 (group page fits eleven rooms in two columns; layer bar hidden on full pages)
   EPIC HOME v1.9.3 (layer bar hides under sheets, so Settings' Cancel and Save are reachable)
@@ -1838,7 +1839,7 @@ body{ gap:24px; }
 
 /* EPIC HOME v1.3: MY before the logo, HUSH tucked in its corner, a status screen, CLOSE beside the last room, linked credits */
 .ehmy{ font:900 15px/1 var(--font); letter-spacing:.08em; color:#fff; align-self:center; margin-right:-2px; }
-.frame .home .rbtn.p1.hm-p1{ position:absolute !important; top:calc(14px + env(safe-area-inset-top,0px)); right:16px; width:84px !important; height:84px !important; min-height:84px !important; z-index:3; }
+.frame .home .rbtn.p1.hm-p1{ position:absolute !important; top:14px; right:16px; width:84px !important; height:84px !important; min-height:84px !important; z-index:3; }
 .frame .home .rbtn.p1.hm-p1 b{ font-size:21px !important; }
 .frame .home .hm-top{ grid-template-columns:1fr !important; padding-right:96px !important; }
 .frame .home .hm-stat h1{ display:inline-block; padding:6px 12px; border:1px solid rgba(255,255,255,.55); border-radius:8px;
@@ -2229,7 +2230,7 @@ body{ gap:24px; }
           <div class="presets"><button class="pbtn" id="demoBtn">Saturday demo</button><button class="pbtn" id="instBtn">Installer view</button></div>
         </div>
         <p class="fine credlinks"><a href="https://www.mediacontentdelivery.com" target="_blank" rel="noopener">MEDIA CONTENT DELIVERY</a> · <a href="https://smarthomesbyovi.com" target="_blank" rel="noopener">SMART HOMES BY OVI</a> · <a href="https://github.com/ovidemetrian" target="_blank" rel="noopener">GITHUB</a></p>
-        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.9.5</p>
+        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.9.6</p>
       </div>
       <div class="row">
         <button id="sCancel">Cancel</button>
@@ -4348,8 +4349,9 @@ if (restored){
 render();
 let setupDone = !!(restored && restored.setup);
 try { setupDone = setupDone || localStorage.getItem('epicHomeSetup') === 'done'; } catch(e) {}
+/* EPIC HOME v1.9.6: no speaker setup on first open; the house opens ready. Setup stays in Settings for installers */
+if (!setupDone){ setupDone = true; try { localStorage.setItem('epicHomeSetup','done'); } catch(e) {} }
 if (isDemo) startDemo();
-else if (!setupDone) openSetup();
 /* v2.2: the app opens on HOME; v2.12: a restored panel returns to the tab it was on */
 /* v2.14: the app always opens on HOME; the house itself (groups, music, volumes) is still remembered */
 setMode(restored && ['music','playing','scenes'].includes(restored.mode) ? restored.mode : 'music', true); render(); openHome(true);
