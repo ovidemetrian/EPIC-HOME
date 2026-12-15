@@ -1,5 +1,6 @@
 <!doctype html>
 <!--
+  EPIC HOME v1.10 (ON MY PHONE: a local player behind the MY PHONE tile; open music and videos from the phone, check them on the phone, then send one to any room or its TV; files never leave the phone)
   EPIC HOME v1.9.7 (Sonos out of the base: EPIC RADIO, EPIC Amp, EPIC Positioning, EPIC Headphones, plain speaker names; Sonos stays as one music brand in EPIC CARE)
   EPIC HOME v1.9.6 (opens straight to Home, no Sonos speaker setup first; HUSH no longer slides under WHAT'S PLAYING NOW on phones with a status-bar inset)
   EPIC HOME v1.9.5 (final check: Home fits eleven rooms on short phones with no scrolling; group page keeps names readable on short phones)
@@ -2014,6 +2015,60 @@ body{ gap:24px; }
 .hs-go{ justify-content:center; }
 .hs-line{ display:block; max-width:100%; font-size:12px; color:rgba(255,255,255,.78); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hs-room.on .hs-line{ color:#fff; }
+
+/* EPIC HOME v1.10: ON MY PHONE, a local player. Check your own files on the phone first, then send them to a room or its TV.
+   Fixed screen: no scrolling, no dragging; four files a page, turned with ‹ and ›. */
+.php{ background:linear-gradient(180deg,#14161c 0%,#0b0c10 45%,#050507 100%) !important; gap:8px !important; padding-bottom:12px !important; }
+.ph-stage{ position:relative; flex:0 0 30%; min-height:120px; border-radius:16px; overflow:hidden; border:1px solid rgba(255,255,255,.18);
+  background:radial-gradient(120% 90% at 50% 0%, color-mix(in srgb,var(--tc,#6f98ff) 30%,#15171d) 0%, #07080b 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 6px 16px rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; }
+.ph-stage video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; display:none; }
+.ph-stage.vid video{ display:block; }
+.ph-art{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:0 14px; text-align:center; }
+.ph-stage.vid .ph-art{ display:none; }
+.ph-art svg{ width:44px; height:44px; stroke:#fff; opacity:.9; }
+.ph-art b{ font:800 15px/1.2 var(--font); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ph-art span{ font:600 11px var(--font); letter-spacing:.06em; color:rgba(255,255,255,.6); }
+.ph-tag{ position:absolute; left:10px; top:8px; z-index:2; font:900 9px var(--font); letter-spacing:.2em; padding:4px 8px; border-radius:8px;
+  color:#fff; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.3); }
+.ph-bar{ position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.12); z-index:2; }
+.ph-bar i{ display:block; height:100%; width:0; background:var(--tc,#6f98ff); box-shadow:0 0 8px var(--tc,#6f98ff); }
+.ph-ctl{ flex:0 0 auto; display:grid; grid-template-columns:56px 1fr; gap:8px; align-items:stretch; }
+.ph-key{ min-height:52px; border-radius:14px; cursor:pointer; color:#fff; font:900 12px var(--font); letter-spacing:.12em; border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 5px 0 rgba(0,0,0,.55), 0 8px 14px rgba(0,0,0,.5); transform:translateY(0);
+  transition:transform .08s, box-shadow .08s; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 10px; }
+.ph-key:active{ transform:translateY(4px); box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(0,0,0,.35), 0 1px 0 rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.5); }
+.ph-key:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+.ph-key[disabled]{ opacity:.4; cursor:default; }
+.ph-play{ background:linear-gradient(180deg,#2348b0,#0d2a78); }
+.ph-play svg{ width:22px; height:22px; fill:#fff; }
+.ph-send{ background:linear-gradient(180deg, color-mix(in srgb,var(--tc,#6f98ff) 75%,#fff 10%), color-mix(in srgb,var(--tc,#6f98ff) 55%,#000)); font-size:13px; text-shadow:0 1px 1px rgba(0,0,0,.6); }
+.ph-send.live{ box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 5px 0 rgba(0,0,0,.55), 0 0 18px var(--tc,#6f98ff); }
+.ph-to{ flex:0 0 auto; display:flex; align-items:center; gap:6px; }
+.ph-to > span{ flex:0 0 auto; font:800 9.5px var(--font); letter-spacing:.18em; color:rgba(255,255,255,.55); }
+.ph-dots{ flex:1; display:flex; justify-content:space-between; gap:2px; }
+.ph-dot{ position:relative; flex:0 1 26px; aspect-ratio:1/1; min-width:0; max-width:28px; border-radius:50%; cursor:pointer; padding:0; border:1px solid rgba(255,255,255,.35);
+  background:radial-gradient(circle at 35% 30%, #fff 0 8%, var(--c) 30%, color-mix(in srgb,var(--c) 60%,#000) 100%); }
+.ph-dot.on{ outline:2px solid #fff; outline-offset:2px; box-shadow:0 0 10px var(--c); }
+.ph-dot em{ position:absolute; left:50%; bottom:-14px; transform:translateX(-50%); font:900 7px var(--font); letter-spacing:.06em; font-style:normal; color:rgba(255,255,255,.7); }
+.ph-list{ flex:1 1 auto; min-height:0; list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-rows:repeat(4,1fr); gap:6px; }
+.ph-list li{ display:flex; min-height:44px; }
+.ph-file{ flex:1; display:flex; align-items:center; gap:10px; padding:0 12px; border-radius:14px; cursor:pointer; text-align:left; color:#fff; font-family:var(--font);
+  border:1px solid rgba(255,255,255,.16); min-width:0;
+  background:linear-gradient(180deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.03) 48%, rgba(255,255,255,.01) 52%, rgba(255,255,255,.04) 100%), #191b21; }
+.ph-file svg{ flex:0 0 22px; width:22px; height:22px; stroke:#fff; opacity:.8; }
+.ph-file b{ flex:1; min-width:0; font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ph-file small{ flex:0 0 auto; font:800 9px var(--font); letter-spacing:.14em; color:rgba(255,255,255,.55); }
+.ph-file.on{ border-color:var(--tc,#6f98ff); box-shadow:0 0 12px color-mix(in srgb,var(--tc,#6f98ff) 40%,transparent); background:linear-gradient(90deg, color-mix(in srgb,var(--tc,#6f98ff) 30%,#111), #191b21 85%); }
+.ph-file.empty{ cursor:default; border-style:dashed; background:rgba(255,255,255,.02); color:rgba(255,255,255,.4); justify-content:center; font-size:12px; }
+.ph-foot{ flex:0 0 auto; display:grid; grid-template-columns:52px 1fr 52px; gap:8px; align-items:center; }
+.ph-pg{ min-height:46px; font-size:20px; background:linear-gradient(180deg,#3a3d46,#1c1e24); }
+.ph-add{ background:linear-gradient(180deg,#f4b322,#d97a06); color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.55); min-height:46px; flex-direction:column; gap:2px; white-space:nowrap; }
+.ph-add small{ font:800 9px var(--font); letter-spacing:.1em; opacity:.9; }
+.ph-note{ margin:0; text-align:center; font:600 9.5px/1.3 var(--font); letter-spacing:.04em; color:rgba(255,255,255,.45); }
+.frame.ph-open{ border-color:#3c3c3c !important; background:#000 !important; }
+.frame:has(#phonePage.open) .layerbar{ display:none !important; }
+@media (max-height:700px){ .ph-stage{ flex-basis:26%; } .ph-key{ min-height:46px; } .ph-list{ gap:5px; } }
 </style>
 <link rel="stylesheet" href="theme.css"><!-- theme layer: colours live in theme.css so they can change without re-uploading this file -->
 </head>
@@ -2147,6 +2202,34 @@ body{ gap:24px; }
     </div>
   </section>
 
+  <!-- EPIC HOME v1.10: ON MY PHONE, a local player. Files stay on this phone; check one, then send it to a room or its TV -->
+  <section class="srcp php" id="phonePage" aria-label="On my phone: check your files, then send one to a room" aria-hidden="true">
+    <header class="sp-top">
+      <span></span>
+      <div class="sp-to"><span>Sending to</span><b><i class="sp-dot" id="phToDot"></i><em id="phToName">Living Room</em></b></div>
+    </header>
+    <h1 class="sp-h">ON MY PHONE</h1>
+    <div class="ph-stage" id="phStage">
+      <span class="ph-tag" id="phTag">PREVIEW ON PHONE</span>
+      <video id="phVid" playsinline preload="metadata"></video>
+      <div class="ph-art" id="phArt"></div>
+      <div class="ph-bar" aria-hidden="true"><i id="phBar"></i></div>
+    </div>
+    <div class="ph-ctl">
+      <button class="ph-key ph-play" id="phPlay" aria-label="Play on this phone" disabled></button>
+      <button class="ph-key ph-send" id="phSend" disabled>SEND TO ROOM</button>
+    </div>
+    <div class="ph-to"><span>TO</span><div class="ph-dots" id="phDots"></div></div>
+    <ul class="ph-list" id="phList"></ul>
+    <div class="ph-foot">
+      <button class="ph-key ph-pg" id="phPrev" aria-label="Previous page">‹</button>
+      <button class="ph-key ph-add" id="phAdd"><span>ADD FROM PHONE</span><small id="phPage"></small></button>
+      <button class="ph-key ph-pg" id="phNext" aria-label="Next page">›</button>
+    </div>
+    <p class="ph-note">Files stay on this phone, nothing is uploaded. Sending to a room goes live with the EPIC box.</p>
+    <input type="file" id="phPick" accept="audio/*,video/*" multiple hidden>
+  </section>
+
   <!-- HOME: every room, nothing else -->
   <section class="home" id="home" aria-label="Home. Every room in the house" aria-hidden="true">
     <div class="hm-sheen" aria-hidden="true"></div>
@@ -2231,7 +2314,7 @@ body{ gap:24px; }
           <div class="presets"><button class="pbtn" id="demoBtn">Saturday demo</button><button class="pbtn" id="instBtn">Installer view</button></div>
         </div>
         <p class="fine credlinks"><a href="https://www.mediacontentdelivery.com" target="_blank" rel="noopener">MEDIA CONTENT DELIVERY</a> · <a href="https://smarthomesbyovi.com" target="_blank" rel="noopener">SMART HOMES BY OVI</a> · <a href="https://github.com/ovidemetrian" target="_blank" rel="noopener">GITHUB</a></p>
-        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.9.7</p>
+        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.10</p>
       </div>
       <div class="row">
         <button id="sCancel">Cancel</button>
@@ -2498,7 +2581,7 @@ const SCENE_TILES = [
 const TILES = [
   ['fav','FAVORITES'],['playlists','PLAYLISTS'],['radio','EPIC RADIO'],
   ['library','LIBRARY'],['rooms','ROOMS'],['tv','TV'],
-  ['podcasts','PODCASTS'],['linein','SOURCE'],['phone','PHONE'],
+  ['podcasts','PODCASTS'],['linein','SOURCE'],['phone','MY PHONE'],
   ['settings','SETTINGS'],['square','BACK TO SQUARE ONE'],['group','GROUP']
 ];
 
@@ -2921,6 +3004,96 @@ $('radioPage').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('radioPage').classList.contains('open')) closeRadioPage(); });
 
+/* ============ EPIC HOME v1.10: ON MY PHONE, a local player ============
+   Check your own music and videos on the phone first, then send one to a room or its TV.
+   Files are opened from the phone and played on the phone; nothing is uploaded. Sending is simulated until the EPIC box is connected. */
+const PH_ROWS = 4;
+const PH_ICON = {
+  audio:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+};
+let phItems = [], phSel = -1, phPg = 0, phTo = 0;
+try { const t = JSON.parse(localStorage.getItem('epicHomePhoneTitles') || 'null'); if (Array.isArray(t) && t.length) SOURCES.phone.tracks = t.slice(0, 40); } catch(e) {}
+const phVid = $('phVid');
+const phPages = () => Math.max(1, Math.ceil(phItems.length / PH_ROWS));
+const phTime = s => !isFinite(s) ? '' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function renderPhone(){
+  const pg = $('phonePage'), c = pal(phTo).c, it = phItems[phSel];
+  pg.style.setProperty('--rc', c); pg.style.setProperty('--tc', c);
+  $('phToName').textContent = disp(phTo) + (it && it.video && hasTV[phTo] ? ' TV' : '');
+  $('phDots').innerHTML = ALL().map(i => `<button class="ph-dot${i === phTo ? ' on' : ''}" data-to="${i}" style="--c:${pal(i).c}" aria-pressed="${i === phTo}" aria-label="Send to ${esc(disp(i))}${hasTV[i] ? ', has a TV' : ''}">${hasTV[i] ? '<em>TV</em>' : ''}</button>`).join('');
+  const start = phPg * PH_ROWS, rows = [];
+  for (let k = start; k < start + PH_ROWS; k++){
+    const f = phItems[k];
+    rows.push(f ? `<li><button class="ph-file${k === phSel ? ' on' : ''}" data-f="${k}" aria-pressed="${k === phSel}">${f.video ? PH_ICON.video : PH_ICON.audio}<b>${esc(f.name)}</b><small>${f.video ? 'VIDEO' : 'MUSIC'}</small></button></li>`
+               : `<li><div class="ph-file empty">${!phItems.length && k === start ? 'Tap ADD FROM PHONE to open your music or videos' : ''}</div></li>`);
+  }
+  $('phList').innerHTML = rows.join('');
+  $('phPage').textContent = phItems.length ? `${phItems.length} ${phItems.length === 1 ? 'FILE' : 'FILES'} · PAGE ${phPg + 1}/${phPages()}` : '';
+  $('phPrev').disabled = phPg === 0; $('phNext').disabled = phPg >= phPages() - 1;
+  const st = $('phStage'); st.classList.toggle('vid', !!(it && it.video));
+  $('phArt').innerHTML = it ? `${PH_ICON.audio}<b>${esc(it.name)}</b><span>${phTime(phVid.duration) || 'MUSIC'}</span>`
+                            : `${PH_ICON.audio}<b>Your phone's library</b><span>Check it here before it plays in the room</span>`;
+  $('phPlay').disabled = !it; $('phSend').disabled = !it;
+  $('phPlay').innerHTML = phVid.paused ? PH_ICON.play : PH_ICON.pause;
+  $('phPlay').setAttribute('aria-label', phVid.paused ? 'Play on this phone' : 'Pause on this phone');
+  const sent = it && lead(phTo).source === 'phone' && lead(phTo).playing && SOURCES.phone.tracks[lead(phTo).track] === it.name;
+  $('phSend').classList.toggle('live', !!sent);
+  $('phSend').textContent = sent ? `PLAYING IN ${disp(phTo).toUpperCase()}` : `SEND TO ${(disp(phTo) + (it && it.video && hasTV[phTo] ? ' TV' : '')).toUpperCase()}`;
+  $('phTag').textContent = sent ? 'ALSO IN THE ROOM' : 'PREVIEW ON PHONE';
+}
+function phSelect(k){
+  const f = phItems[k]; if (!f) return;
+  phSel = k; phVid.pause(); phVid.src = f.url; phVid.load(); $('phBar').style.width = '0';
+  buzz(); renderPhone();
+}
+function openPhonePage(){
+  phTo = cur; phVid.pause(); renderPhone();
+  const s = $('phonePage'); s.classList.add('open'); s.setAttribute('aria-hidden', 'false'); $('frame').classList.add('ph-open');
+  log(`On my phone (${names[cur]})`); buzz();
+}
+function closePhonePage(){
+  phVid.pause();
+  const s = $('phonePage'); s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); $('frame').classList.remove('ph-open');
+}
+function phSend(){
+  const f = phItems[phSel]; if (!f) return;
+  const to = phTo, L = lead(to);
+  if (f.video && !tvOK(to)) toast(`No TV in ${disp(to)}: the sound goes to its speakers.`);
+  let t = SOURCES.phone.tracks.indexOf(f.name);
+  if (t < 0){ SOURCES.phone.tracks.push(f.name); t = SOURCES.phone.tracks.length - 1; }
+  try { localStorage.setItem('epicHomePhoneTitles', JSON.stringify(SOURCES.phone.tracks.slice(-40))); } catch(e) {}
+  Object.assign(L, { source:'phone', track:t, playing:true });
+  rooms[to].muted = false;
+  phVid.pause();
+  const where = listNames(members(to)) + (f.video && tvOK(to) ? ' TV' : '');
+  log(`Send ${f.name} from the phone to ${where} (simulated)`);
+  if (!(f.video && !tvOK(to))) toast(`${f.name} is playing in ${where}.`);
+  buzz(); render(); renderPhone();
+}
+$('phAdd').addEventListener('click', () => $('phPick').click());
+$('phPick').addEventListener('change', e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  const first = phItems.length;
+  files.forEach(file => phItems.push({ name:file.name.replace(/\.[^.]+$/, ''), url:URL.createObjectURL(file), video:/^video\//.test(file.type) }));
+  e.target.value = '';
+  phPg = Math.floor(first / PH_ROWS);
+  log(`Opened ${files.length} ${files.length === 1 ? 'file' : 'files'} from the phone`);
+  phSelect(first);
+});
+$('phList').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) phSelect(+b.dataset.f); });
+$('phDots').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; phTo = +b.dataset.to; buzz(); renderPhone(); });
+$('phPrev').addEventListener('click', () => { if (phPg > 0){ phPg--; buzz(); renderPhone(); } });
+$('phNext').addEventListener('click', () => { if (phPg < phPages() - 1){ phPg++; buzz(); renderPhone(); } });
+$('phPlay').addEventListener('click', () => { if (phSel < 0) return; if (phVid.paused) phVid.play().catch(() => toast('This phone cannot play that file.')); else phVid.pause(); buzz(); });
+$('phSend').addEventListener('click', phSend);
+['play','pause','ended','loadedmetadata'].forEach(ev => phVid.addEventListener(ev, renderPhone));
+phVid.addEventListener('timeupdate', () => { $('phBar').style.width = phVid.duration ? (100 * phVid.currentTime / phVid.duration).toFixed(1) + '%' : '0'; });
+phVid.addEventListener('error', () => { if (phSel >= 0) toast('This phone cannot play that file.'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('phonePage').classList.contains('open')) closePhonePage(); });
+
 /* v2.2 HOME */
 const HOME_SLOTS = 12, HOME_VISIBLE = 9.35;   /* nine places plus a peek of the tenth, so the list says 'there is more below' */   /* v2.3: nine places; rooms you have, then empty places for rooms to come */
 function renderHome(){
@@ -2958,7 +3131,7 @@ function sizeHome(){
 }
 window.addEventListener('resize', sizeHome);
 function openHome(silent){
-  closeSourcePage(); closeRadioPage();
+  closeSourcePage(); closeRadioPage(); closePhonePage();
   renderHome();
   const h = $('home'); h.classList.add('open'); h.setAttribute('aria-hidden','false'); $('frame').classList.add('home-open');
   sizeHome(); $('hmList').scrollTop = 0;
@@ -2996,12 +3169,12 @@ function placeBrand(){
 function brandLabel(){
   brandFix.setAttribute('aria-label', $('home').classList.contains('open') || anyPageOpen() ? 'EPIC HOME: back to the panel' : 'EPIC HOME: Home, every room');
 }
-const anyPageOpen = () => !!(document.querySelector('.sheet.open') || $('srcPage').classList.contains('open') || $('radioPage').classList.contains('open')
+const anyPageOpen = () => !!(document.querySelector('.sheet.open') || $('srcPage').classList.contains('open') || $('radioPage').classList.contains('open') || $('phonePage').classList.contains('open')
   || $('gpage').classList.contains('open') || $('rpage').classList.contains('open') || $('voice').classList.contains('open') || $('idCard').classList.contains('open'));
 function brandTap(){
   if (anyPageOpen()){                       /* any page or sheet: back to the panel */
     document.querySelectorAll('.sheet.open').forEach(x => x.classList.remove('open'));
-    closeSourcePage(); closeRadioPage(); closeGroup(true); closeRoomPage();
+    closeSourcePage(); closeRadioPage(); closePhonePage(); closeGroup(true); closeRoomPage();
     if ($('voice').classList.contains('open')) closeVoice();
     if ($('idCard').classList.contains('open')) toggleID(false);
     log('Back to the panel'); buzz(); render(); return;
@@ -3148,6 +3321,7 @@ grids.forEach(g => g.addEventListener('click', e => {
   const id = t.dataset.id;
   if (id === 'linein') return openSourcePage();
   if (id === 'radio') return openRadioPage();
+  if (id === 'phone') return openPhonePage();
   if (SOURCES[id]) return pickSource(id);
   if (SCENES[id]) return applyScene(id);
   if (id === 'lights' && !lighting) return $('sleepBtn').click();
