@@ -1,5 +1,6 @@
 <!doctype html>
 <!--
+  EPIC HOME v1.12 (‹ BACK goes one step back on every layer and on SOURCE, EPIC RADIO and MY PHONE; a small line says where you are, like HOME › SECURITY)
   EPIC HOME v1.11.1 (Home: the room buttons spread a little apart and fill the page to 6 px above the bottom edge)
   EPIC HOME v1.11 (MAKE IT WAVE inside ON MY PHONE: music previews dance on Make It Wave's own picture, a look key for SIMPLE WAVES, COMPLEX WAVES, BARS and RING, and the waves go to a TV room with the music; MAKE IT WAVE ↗ opens the full app to make the video)
   EPIC HOME v1.10 (ON MY PHONE: a local player behind the MY PHONE tile; open music and videos from the phone, check them on the phone, then send one to any room or its TV; files never leave the phone)
@@ -2088,6 +2089,24 @@ body{ gap:24px; }
 /* EPIC HOME v1.11.1: Home fills the screen. The room buttons spread a little apart and run down to 6 px above the frame's bottom edge */
 .frame .home{ padding-bottom:6px !important; }
 .frame .home .hm-list{ flex:1 1 auto !important; min-height:0; padding-bottom:0 !important; margin-bottom:0 !important; row-gap:9px !important; gap:9px !important; }
+
+/* EPIC HOME v1.12: ‹ BACK goes one step back, and a small line says where you are (HOME › SECURITY) */
+.ly-head{ position:relative; }
+/* the layers start below the corner logo (the frame already clears the phone's status bar, so it is not counted twice) */
+.lyr{ padding-top:62px !important; }
+.nv{ position:absolute; left:0; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.nv-back{ min-height:40px; min-width:84px; padding:0 14px 0 10px; border-radius:12px; cursor:pointer; color:#fff; font:900 12.5px var(--font); letter-spacing:.12em;
+  display:inline-flex; align-items:center; gap:4px; border:1px solid rgba(255,255,255,.3);
+  background:linear-gradient(180deg,#2348b0,#0d2a78);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 4px 0 rgba(0,0,0,.55), 0 6px 12px rgba(0,0,0,.45); transition:transform .08s, box-shadow .08s; }
+.nv-back span{ font-size:20px; line-height:0; margin-top:-2px; }
+.nv-back:active{ transform:translateY(3px); box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 1px 0 rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.45); }
+.nv-back:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+.nv-crumb{ font:800 9.5px var(--font); letter-spacing:.14em; color:rgba(255,255,255,.6); white-space:nowrap; text-transform:uppercase; }
+.nv-crumb b{ color:#fff; font-weight:900; }
+.nv-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.nv-row > h1{ min-width:0; }
+.nv-row .nv-back{ flex:0 0 auto; }
 </style>
 <link rel="stylesheet" href="theme.css"><!-- theme layer: colours live in theme.css so they can change without re-uploading this file -->
 </head>
@@ -2336,7 +2355,7 @@ body{ gap:24px; }
           <div class="presets"><button class="pbtn" id="demoBtn">Saturday demo</button><button class="pbtn" id="instBtn">Installer view</button></div>
         </div>
         <p class="fine credlinks"><a href="https://www.mediacontentdelivery.com" target="_blank" rel="noopener">MEDIA CONTENT DELIVERY</a> · <a href="https://smarthomesbyovi.com" target="_blank" rel="noopener">SMART HOMES BY OVI</a> · <a href="https://github.com/ovidemetrian" target="_blank" rel="noopener">GITHUB</a></p>
-        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.11.1</p>
+        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.12</p>
       </div>
       <div class="row">
         <button id="sCancel">Cancel</button>
@@ -4598,6 +4617,74 @@ function restoreLive(){
   return S;
 }
 
+
+/* ============ EPIC HOME v1.12: ‹ BACK, one step at a time, and where you are ============
+   Every move between Home, the panel (MUSIC · PLAYING NOW · SCENES), the layers and the full pages is remembered.
+   ‹ BACK returns to the screen before, exactly as it was. Fixed buttons, no swiping. */
+const NV_PAGES = { srcPage:['SOURCE', () => openSourcePage()], radioPage:['EPIC RADIO', () => openRadioPage()], phonePage:['MY PHONE', () => openPhonePage()] };
+const NV_MODE = { music:'MUSIC', playing:'PLAYING NOW', scenes:'SCENES' };
+let nvStack = [], nvLast = null, nvBusy = false, nvTimer = 0;
+function nvNow(){
+  const page = Object.keys(NV_PAGES).find(id => $(id) && $(id).classList.contains('open')) || null;
+  return { home:$('home').classList.contains('open'), layer, mode, page };
+}
+const nvKey = s => s ? [s.home ? 'H' : '', s.home ? '' : s.layer, s.home || s.layer !== 'sound' ? '' : s.mode, s.page || ''].join('|') : '';
+function nvCrumb(s){
+  if (s.home) return '<b>HOME</b>';
+  const parts = ['HOME', s.layer === 'sound' ? 'SOUND' : (s.layer === 'auto' ? 'AUTO' : s.layer.toUpperCase())];
+  if (s.page) parts.push(NV_PAGES[s.page][0]);
+  return parts.map((p, k) => k === parts.length - 1 ? `<b>${p}</b>` : p).join(' › ');
+}
+function nvPaint(){
+  const s = nvNow();
+  document.querySelectorAll('.nv-crumb').forEach(c => c.innerHTML = nvCrumb(s));
+  document.querySelectorAll('.nv-back').forEach(b => b.setAttribute('aria-label', 'Back one step' + (nvStack.length ? '' : ', to Home')));
+}
+function nvWatch(){
+  clearTimeout(nvTimer);
+  nvTimer = setTimeout(() => {
+    const s = nvNow(), k = nvKey(s);
+    if (nvLast && k !== nvKey(nvLast) && !nvBusy){ nvStack.push(nvLast); if (nvStack.length > 40) nvStack.shift(); }
+    nvLast = s; nvBusy = false; nvPaint();
+  }, 60);
+}
+function nvGo(s){
+  nvBusy = true;
+  closeSourcePage(); closeRadioPage(); closePhonePage();
+  if (s.home){ openHome(true); }
+  else {
+    if ($('home').classList.contains('open')) closeHome();
+    if (layer !== s.layer) setLayer(s.layer);
+    if (mode !== s.mode) setMode(s.mode, true);
+    if (s.page) NV_PAGES[s.page][1]();
+  }
+  render(); nvWatch();
+}
+function nvBack(){
+  const here = nvKey(nvNow());
+  let s = nvStack.pop();
+  while (s && nvKey(s) === here) s = nvStack.pop();
+  buzz();
+  if (!s){ log('Back: Home'); return nvGo({ home:true, layer, mode, page:null }); }
+  log('Back one step'); nvGo(s);
+}
+function nvButton(){ const b = document.createElement('button'); b.className = 'nv-back'; b.innerHTML = '<span aria-hidden="true">‹</span> BACK'; b.addEventListener('click', nvBack); return b; }
+/* on every layer: BACK and the line that says where you are, left of the title */
+document.querySelectorAll('.lyr .ly-head').forEach(h => {
+  const w = document.createElement('div'); w.className = 'nv';
+  w.appendChild(nvButton());
+  const c = document.createElement('span'); c.className = 'nv-crumb'; w.appendChild(c);
+  h.appendChild(w);
+});
+/* on the full pages (SOURCE, EPIC RADIO, MY PHONE): BACK on the title's row */
+Object.keys(NV_PAGES).forEach(id => {
+  const h = $(id).querySelector('h1'); if (!h) return;
+  const row = document.createElement('div'); row.className = 'nv-row';
+  h.parentNode.insertBefore(row, h); row.appendChild(h); row.appendChild(nvButton());
+});
+new MutationObserver(nvWatch).observe($('frame'), { subtree:true, attributes:true, attributeFilter:['class','hidden'] });
+{ const _sl = setLayer; setLayer = function(l){ _sl(l); nvWatch(); }; }
+nvLast = nvNow(); nvPaint();
 { const f = $('frame'); f.addEventListener('scroll', () => { if (f.scrollTop || f.scrollLeft){ f.scrollTop = 0; f.scrollLeft = 0; } }); }
 const isDemo = /[?&#]demo\b/.test(location.search + location.hash);
 const restored = isDemo ? null : restoreLive();
