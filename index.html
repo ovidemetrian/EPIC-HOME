@@ -1,5 +1,6 @@
 <!doctype html>
 <!--
+  EPIC HOME v1.11 (MAKE IT WAVE inside ON MY PHONE: music previews dance on Make It Wave's own picture, a look key for SIMPLE WAVES, COMPLEX WAVES, BARS and RING, and the waves go to a TV room with the music; MAKE IT WAVE ↗ opens the full app to make the video)
   EPIC HOME v1.10 (ON MY PHONE: a local player behind the MY PHONE tile; open music and videos from the phone, check them on the phone, then send one to any room or its TV; files never leave the phone)
   EPIC HOME v1.9.7 (Sonos out of the base: EPIC RADIO, EPIC Amp, EPIC Positioning, EPIC Headphones, plain speaker names; Sonos stays as one music brand in EPIC CARE)
   EPIC HOME v1.9.6 (opens straight to Home, no Sonos speaker setup first; HUSH no longer slides under WHAT'S PLAYING NOW on phones with a status-bar inset)
@@ -2033,7 +2034,7 @@ body{ gap:24px; }
   color:#fff; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.3); }
 .ph-bar{ position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.12); z-index:2; }
 .ph-bar i{ display:block; height:100%; width:0; background:var(--tc,#6f98ff); box-shadow:0 0 8px var(--tc,#6f98ff); }
-.ph-ctl{ flex:0 0 auto; display:grid; grid-template-columns:56px 1fr; gap:8px; align-items:stretch; }
+.ph-ctl{ flex:0 0 auto; display:grid; grid-template-columns:56px 56px 1fr; gap:8px; align-items:stretch; }
 .ph-key{ min-height:52px; border-radius:14px; cursor:pointer; color:#fff; font:900 12px var(--font); letter-spacing:.12em; border:1px solid rgba(255,255,255,.28);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 5px 0 rgba(0,0,0,.55), 0 8px 14px rgba(0,0,0,.5); transform:translateY(0);
   transition:transform .08s, box-shadow .08s; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 10px; }
@@ -2069,6 +2070,19 @@ body{ gap:24px; }
 .frame.ph-open{ border-color:#3c3c3c !important; background:#000 !important; }
 .frame:has(#phonePage.open) .layerbar{ display:none !important; }
 @media (max-height:700px){ .ph-stage{ flex-basis:26%; } .ph-key{ min-height:46px; } .ph-list{ gap:5px; } }
+
+/* EPIC HOME v1.11: MAKE IT WAVE inside ON MY PHONE. Music previews dance on the same picture as Make It Wave; a TV room shows it too */
+#phWave{ position:absolute; inset:0; width:100%; height:100%; display:none; }
+.ph-stage.miw-on #phWave{ display:block; }
+.ph-stage.miw-on .ph-art svg{ display:none; }
+.ph-stage.miw-on .ph-art{ position:absolute; left:12px; right:12px; bottom:10px; align-items:flex-start; text-align:left; gap:1px; z-index:2; text-shadow:0 1px 3px rgba(0,0,0,.9); }
+.ph-stage.miw-on .ph-art b{ font-size:13px; }
+.ph-miw{ position:absolute; right:8px; top:8px; z-index:3; font:900 9px var(--font); letter-spacing:.14em; padding:5px 8px; border-radius:8px; text-decoration:none;
+  color:#fff; background:linear-gradient(90deg,rgba(255,45,61,.85),rgba(255,170,30,.85) 50%,rgba(58,123,255,.85)); border:1px solid rgba(255,255,255,.45); box-shadow:0 2px 8px rgba(0,0,0,.5); }
+.ph-miw:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+.ph-look{ background:linear-gradient(180deg,#a3101f,#74091c); }
+.ph-look svg{ width:26px; height:26px; }
+.ph-look .lk{ position:absolute; }
 </style>
 <link rel="stylesheet" href="theme.css"><!-- theme layer: colours live in theme.css so they can change without re-uploading this file -->
 </head>
@@ -2211,12 +2225,15 @@ body{ gap:24px; }
     <h1 class="sp-h">ON MY PHONE</h1>
     <div class="ph-stage" id="phStage">
       <span class="ph-tag" id="phTag">PREVIEW ON PHONE</span>
+      <canvas id="phWave" aria-hidden="true"></canvas>
       <video id="phVid" playsinline preload="metadata"></video>
+      <a class="ph-miw" href="https://ovidemetrian.github.io/MAKE---IT---WAVE/" target="_blank" rel="noopener" aria-label="Open Make It Wave to make a video">MAKE IT WAVE ↗</a>
       <div class="ph-art" id="phArt"></div>
       <div class="ph-bar" aria-hidden="true"><i id="phBar"></i></div>
     </div>
     <div class="ph-ctl">
       <button class="ph-key ph-play" id="phPlay" aria-label="Play on this phone" disabled></button>
+      <button class="ph-key ph-look" id="phLook" aria-label="Change the wave look"></button>
       <button class="ph-key ph-send" id="phSend" disabled>SEND TO ROOM</button>
     </div>
     <div class="ph-to"><span>TO</span><div class="ph-dots" id="phDots"></div></div>
@@ -2314,7 +2331,7 @@ body{ gap:24px; }
           <div class="presets"><button class="pbtn" id="demoBtn">Saturday demo</button><button class="pbtn" id="instBtn">Installer view</button></div>
         </div>
         <p class="fine credlinks"><a href="https://www.mediacontentdelivery.com" target="_blank" rel="noopener">MEDIA CONTENT DELIVERY</a> · <a href="https://smarthomesbyovi.com" target="_blank" rel="noopener">SMART HOMES BY OVI</a> · <a href="https://github.com/ovidemetrian" target="_blank" rel="noopener">GITHUB</a></p>
-        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.10</p>
+        <p class="fine">© 2026 Ovi Demetrian / Media Content Delivery, LLC. All rights reserved. EPIC HOME by Smart Homes by Ovi. Concept, not affiliated with Sonos, Inc., Lutron, Signify (Philips Hue) or any brand shown. Simulated; remembers its state. v1.11</p>
       </div>
       <div class="row">
         <button id="sCancel">Cancel</button>
@@ -3094,6 +3111,66 @@ phVid.addEventListener('timeupdate', () => { $('phBar').style.width = phVid.dura
 phVid.addEventListener('error', () => { if (phSel >= 0) toast('This phone cannot play that file.'); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('phonePage').classList.contains('open')) closePhonePage(); });
 
+
+/* ============ EPIC HOME v1.11: MAKE IT WAVE inside ON MY PHONE ============
+   Music on the phone dances on the same picture as Make It Wave (wave-scene.js is its scene, shared).
+   The look key steps through SIMPLE WAVES, COMPLEX WAVES, BARS and RING; the choice is shared with Make It Wave itself. */
+const PH_LOOKS = ['waves','rainbow','bars','ring'];
+const PH_LOOK_NAME = { waves:'SIMPLE WAVES', rainbow:'COMPLEX WAVES', bars:'BARS', ring:'RING' };
+const PH_LOOK_ICON = {
+  waves:'<svg viewBox="0 0 24 24"><path d="M2 12c3-6 5-6 7 0s4 6 6 0 4-6 7 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  rainbow:'<svg viewBox="0 0 24 24">' + ['#ff2d3d','#ffd23f','#3a7bff'].map((c, i) => `<path d="M2 12c3-6 5-6 7 0s4 6 6 0 4-6 7 0" transform="translate(0 ${(i - 1) * 3.2})" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`).join('') + '</svg>',
+  bars:'<svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="9" width="2.4" height="6" rx="1"/><rect x="7.4" y="5" width="2.4" height="14" rx="1"/><rect x="11.8" y="8" width="2.4" height="8" rx="1"/><rect x="16.2" y="3" width="2.4" height="18" rx="1"/><rect x="20.6" y="10" width="2.4" height="4" rx="1"/></svg>',
+  ring:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="2.5" fill="#fff"/></svg>'
+};
+let phLook = 'waves'; try { const l = localStorage.getItem('miw-look'); if (PH_LOOKS.includes(l)) phLook = l; } catch(e) {}
+let phActx = null, phAn = null, phSrc = null, phRaf = 0, phSt = null, phT0 = 0;
+const phTd = new Float32Array(2048), phWin = new Float32Array(1024), phSpec = new Float32Array(512);
+function phLoadScene(){
+  if (window.Scene || document.getElementById('waveScene')) return;
+  const sc = document.createElement('script'); sc.id = 'waveScene'; sc.src = 'wave-scene.js'; document.head.appendChild(sc);
+}
+function phGraph(){
+  try {
+    if (!phActx) phActx = new (window.AudioContext || window.webkitAudioContext)();
+    if (phActx.state === 'suspended') phActx.resume();
+    if (phSrc) return;
+    phSrc = phActx.createMediaElementSource(phVid); phAn = phActx.createAnalyser(); phAn.fftSize = 2048;
+    phSrc.connect(phAn); phAn.connect(phActx.destination);
+  } catch(e) {}
+}
+const phWaveOn = () => { const it = phItems[phSel]; return !!(it && !it.video && window.Scene && $('phonePage').classList.contains('open')); };
+function phFrame(now){
+  phRaf = 0;
+  if (!phWaveOn()){ $('phStage').classList.remove('miw-on'); return; }
+  phRaf = requestAnimationFrame(phFrame);
+  $('phStage').classList.add('miw-on');
+  const cv = $('phWave'), r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  const w = Math.max(1, r.width * d | 0), h = Math.max(1, r.height * d | 0);
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  if (!phSt){ phSt = Scene.makeState(); phSt.hostsOn = false; phT0 = now; }
+  if (phAn && !phVid.paused){ phAn.getFloatTimeDomainData(phTd); phWin.set(phTd.subarray(512, 1536)); Scene.feed(phSt, phWin, Scene.spectrum(phWin, phSpec), phActx.sampleRate); }
+  else { for (let i = 0; i < phWin.length; i++) phWin[i] = Math.sin(now / 900 + i / 60) * .04; Scene.feed(phSt, phWin, Scene.spectrum(phWin, phSpec)); }
+  try { Scene.draw(cv.getContext('2d', { alpha:false }), w, h, (now - phT0) / 1000, phSt, phLook); } catch(e) {}
+}
+function phWaveKick(){ if (!phRaf && phWaveOn()) phRaf = requestAnimationFrame(phFrame); if (!phWaveOn()) $('phStage').classList.remove('miw-on'); }
+function phLookShow(){
+  const b = $('phLook'); b.innerHTML = PH_LOOK_ICON[phLook]; b.setAttribute('aria-label', `Look: ${PH_LOOK_NAME[phLook]}. Tap for the next look`);
+  const it = phItems[phSel]; b.disabled = !it || it.video;
+}
+$('phLook').addEventListener('click', () => {
+  phLook = PH_LOOKS[(PH_LOOKS.indexOf(phLook) + 1) % PH_LOOKS.length];
+  try { localStorage.setItem('miw-look', phLook); } catch(e) {}
+  phLookShow(); toast(PH_LOOK_NAME[phLook]); buzz();
+});
+$('phPlay').addEventListener('click', phGraph, true);
+$('phSend').addEventListener('click', () => {
+  const it = phItems[phSel]; if (!it || it.video) return;
+  if (tvOK(phTo)) setTimeout(() => toast(`${it.name} is playing in ${disp(phTo)}, with ${PH_LOOK_NAME[phLook].toLowerCase()} on the TV.`), 0);
+});
+{ const _r = renderPhone; renderPhone = function(){ _r(); phLookShow(); phWaveKick(); }; }
+{ const _o = openPhonePage; openPhonePage = function(){ phLoadScene(); _o(); }; }
+document.addEventListener('load', e => { if (e.target && e.target.id === 'waveScene') phWaveKick(); }, true);
 /* v2.2 HOME */
 const HOME_SLOTS = 12, HOME_VISIBLE = 9.35;   /* nine places plus a peek of the tenth, so the list says 'there is more below' */   /* v2.3: nine places; rooms you have, then empty places for rooms to come */
 function renderHome(){
