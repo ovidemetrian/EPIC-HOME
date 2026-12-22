@@ -2,7 +2,7 @@
    Page, theme.css and theme.js: network first, so a new upload or a new colour shows straight away; the saved copy is used offline.
    The page is handed to the app with theme.js added, so behaviour can change without re-uploading index.html.
    Icons, manifest, fonts: saved copy first. */
-const CACHE = 'epic-home-v1.11-r1';
+const CACHE = 'epic-home-v1.11-r2';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo.svg', './theme.css', './theme.js', './wave-scene.js'];
 const HOOK = '<script src="theme.js" defer></script>';
 
@@ -12,7 +12,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('epic-home-v') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
